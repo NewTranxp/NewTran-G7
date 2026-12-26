@@ -1,0 +1,21 @@
+{
+  "name": "w",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@fontsource/be-vietnam-pro": "^6.0.0",
+    "@fontsource/patrick-hand": "^6.0.0",
+    "pdfjs-dist": "^4.10.38",
+    "playwright-core": "^1.66.1",
+    "write-excel-file": "^4.1.23",
+    "xlsx": "^0.18.5"
+  }
+}
