@@ -16,10 +16,11 @@ const CHU = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // bỏ I, L, O, 0, 1 cho khỏi 
 const TEN_BANG = 'Mã kích hoạt';
 const COT = ['Mã', 'Họ tên', 'Lớp', 'Trạng thái', 'Hết hạn', 'Máy đang dùng', 'Kích hoạt lúc', 'Dùng gần nhất', 'Đã đổi máy', 'Mã máy', 'Giáo viên'];
 const BANG_GV = 'Giáo viên';
-const COT_GV = ['Mã giáo viên', 'Họ tên', 'Dòng chữ chạy', 'Trạng thái', 'Hết hạn', 'Hộp nhận bài', 'Máy chấm', 'Được gắn khóa AI', 'Được đổi hướng dẫn chấm', 'Dùng khóa AI của chủ', 'Tên mục bài mẫu'];
+const COT_GV = ['Mã giáo viên', 'Họ tên', 'Dòng chữ chạy', 'Trạng thái', 'Hết hạn', 'Hộp nhận bài', 'Máy chấm', 'Được gắn khóa AI', 'Được đổi hướng dẫn chấm', 'Dùng khóa AI của chủ', 'Tên mục bài mẫu', 'Chống nhìn bài'];
+const MUC_GIAM = ['Nhẹ', 'Vừa', 'Chặt']; // Nhẹ: ghi lại lúc rời trang. Vừa: chỉ nhận bài ghi trong app. Chặt: thêm camera, đứng xa 1 mét
 const TEN_MUC_MAU = 'Hướng dẫn phát âm bài nói'; // tên mục bài mẫu hiện cho học sinh, giáo viên sửa được
 const BANG_BAI = 'Bài nộp';
-const COT_BAI = ['Thời gian', 'Giáo viên', 'Mã học sinh', 'Họ tên', 'Lớp', 'Chủ đề', 'Điểm', 'Phát âm', 'Trôi chảy', 'Ngữ pháp', 'Từ vựng', 'Đúng ý', 'Trạng thái', 'Bản ghi âm', 'Phiếu chấm', 'Lời phê', 'Mã bài', 'Dữ liệu'];
+const COT_BAI = ['Thời gian', 'Giáo viên', 'Mã học sinh', 'Họ tên', 'Lớp', 'Chủ đề', 'Điểm', 'Phát âm', 'Trôi chảy', 'Ngữ pháp', 'Từ vựng', 'Đúng ý', 'Trạng thái', 'Bản ghi âm', 'Phiếu chấm', 'Lời phê', 'Mã bài', 'Dữ liệu', 'Lưu ý khi nói'];
 const BANG_MAU = 'Bài mẫu';
 const COT_MAU = ['Mã bài mẫu', 'Giáo viên', 'Chủ đề', 'Đề bài', 'Lớp', 'Trạng thái', 'Hạn nộp', 'File tiếng', 'Dài (giây)', 'Cập nhật', 'Lời bài mẫu'];
 const BANG_HD = 'Hướng dẫn chấm';
@@ -136,7 +137,7 @@ function bangGv_() {
   return taoBang_(BANG_GV, COT_GV, function (sh) {
     chon_(sh, 'D2:D', ['Mở', 'Khóa']); chon_(sh, 'H2:J', ['Có', 'Không']);
     sh.getRange('E2:E').setNumberFormat('dd/MM/yyyy');
-    sh.getRange(2, 1, 1, COT_GV.length).setValues([[maNgauNhien_('GV'), CHU_SO[0], CHU_SO[1], 'Mở', '', '', '', 'Có', 'Có', 'Có', '']]);
+    sh.getRange(2, 1, 1, COT_GV.length).setValues([[maNgauNhien_('GV'), CHU_SO[0], CHU_SO[1], 'Mở', '', '', '', 'Có', 'Có', 'Có', '', '']]);
     sh.hideColumns(6, 2);
   });
 }
@@ -193,7 +194,7 @@ const laChu_ = function (gv) { return gv.hang === 2; };
 
 function docGv_(d, hang) {
   return { hang: hang, ma: String(d[0]), ten: String(d[1]), chu: String(d[2]), khoa: String(d[3]).trim() === 'Khóa', hetHan: quaHan_(d[4]), han: d[4],
-    ganKhoa: hang === 2 || d[7] === 'Có', doiHd: hang === 2 || d[8] === 'Có', khoaChu: hang === 2 || d[9] === 'Có', tieuDe: String(d[10] || '').trim() || TEN_MUC_MAU };
+    ganKhoa: hang === 2 || d[7] === 'Có', doiHd: hang === 2 || d[8] === 'Có', khoaChu: hang === 2 || d[9] === 'Có', tieuDe: String(d[10] || '').trim() || TEN_MUC_MAU, giam: Math.max(0, MUC_GIAM.indexOf(String(d[11] || '').trim())) };
 }
 function dsGv_() { const sh = bangGv_(); return sh.getRange(2, 1, sh.getLastRow() - 1, COT_GV.length).getValues().map(function (d, i) { return docGv_(d, i + 2); }); }
 // Mã trống: lấy chủ sổ ở dòng 2
@@ -245,7 +246,7 @@ function vaoCua_(bai, viec) {
     if (moiMay) sh.getRange(hang, 6).setValue(sach_(bai.loaiMay, 40));
     sh.getRange(hang, 8).setValue(nay);
   }
-  return { ok: true, ma: d[0], ten: String(d[1]), lop: String(d[2]), chu: gv.chu, tieuDe: gv.tieuDe, moiMay: moiMay, con: conLan_(ma, moiMay), sanSang: khoaCua_(gv).length > 0 };
+  return { ok: true, ma: d[0], ten: String(d[1]), lop: String(d[2]), chu: gv.chu, tieuDe: gv.tieuDe, giam: gv.giam, moiMay: moiMay, con: conLan_(ma, moiMay), sanSang: khoaCua_(gv).length > 0 };
 }
 const nhatKy_ = function (ma) { return JSON.parse(PropertiesService.getScriptProperties().getProperty('doi_' + ma) || '[]'); };
 const ghiNhatKy_ = function (ma, lan) { PropertiesService.getScriptProperties().setProperty('doi_' + ma, JSON.stringify(lan)); };
@@ -310,6 +311,8 @@ function nop_(bai, hs) {
   if (!/^[A-Za-z0-9-]{8,60}$/.test(maBai)) throw new LoiMa('loi', 'Thiếu mã bài nộp');
   const chuDe = sach_(bai.chuDe, 80), de = sach_(bai.de, 400);
   if (!chuDe) throw new LoiMa('loi', 'Thiếu chủ đề');
+  const giam = docGiam_(bai.giam);
+  if (hs.gv.giam >= 1 && !hs.moiMay && (!giam || giam.nguon !== 'app')) throw new LoiMa('phai_ghi');
   return motLan_('nop_' + maBai, function () {
     if (timBai_(maBai)) return { ok: true, con: conLan_(hs.ma, hs.moiMay) }; // gửi lại do mạng chập chờn
     khoaChung_(function () { dem_(hs, 1); });
@@ -320,10 +323,10 @@ function nop_(bai, hs) {
       const file = thuMucLop_(hs.gv, hs.lop).createFile(Utilities.newBlob(bytes, 'audio/mpeg', ten.replace(/[\\/:*?"<>|]/g, ' ') + '.mp3'));
       const so = function (v, tran) { return Math.min(tran, Math.max(0, Number(v) || 0)); };
       const duLieu = { de: de || 'Please tell me about: ' + chuDe + '.', khoi: khoiCua_(hs.lop), giay: so(bai.giayCham, 720), nghi: Math.round(so(bai.nghi, 500)),
-        den: Math.round(so(bai.denCham, bytes.length)) || bytes.length, dai: bytes.length, file: file.getId(), ten: ten, song: (Array.isArray(bai.song) ? bai.song : []).slice(0, 160).map(function (v) { return so(v, 1); }) };
+        den: Math.round(so(bai.denCham, bytes.length)) || bytes.length, dai: bytes.length, file: file.getId(), ten: ten, song: (Array.isArray(bai.song) ? bai.song : []).slice(0, 160).map(function (v) { return so(v, 1); }), giam: giam };
       khoaChung_(function () {
         const sh = bangBai_();
-        sh.getRange(sh.getLastRow() + 1, 1, 1, COT_BAI.length).setValues([[luc, hs.gv.ma, hs.ma, hs.ten, hs.lop, chuDe, '', '', '', '', '', '', 'Chờ chấm', file.getUrl(), '', '', maBai, JSON.stringify(duLieu)]]);
+        sh.getRange(sh.getLastRow() + 1, 1, 1, COT_BAI.length).setValues([[luc, hs.gv.ma, hs.ma, hs.ten, hs.lop, chuDe, '', '', '', '', '', '', 'Chờ chấm', file.getUrl(), '', '', maBai, JSON.stringify(duLieu), luuY_(giam)]]);
         SpreadsheetApp.flush();
       });
       return { ok: true, con: conLan_(hs.ma, hs.moiMay) };
@@ -331,6 +334,26 @@ function nop_(bai, hs) {
   });
 }
 
+// Máy học sinh chỉ gửi số giây, không gửi hình. Đây là gợi ý cho thầy cô xem lại, không trừ điểm
+function docGiam_(g) {
+  if (!g || typeof g !== 'object') return null;
+  const so = function (v, tran) { return Math.min(tran, Math.max(0, Math.round(Number(v) || 0))); }, k = { muc: so(g.muc, 2), nguon: g.nguon === 'app' ? 'app' : 'file', cam: !!g.cam, lyDo: sach_(g.lyDo, 80) };
+  ['giay', 'roi', 'roiGiay', 'gan', 'quay', 'vang', 'dong'].forEach(function (c) { k[c] = so(g[c], 9999); });
+  k.moc = (Array.isArray(g.moc) ? g.moc : []).slice(0, 20).filter(Array.isArray).map(function (m) { return [so(m[0], 9999), sach_(m[1], 6), so(m[2], 9999)]; });
+  return k;
+}
+function luuY_(g) {
+  if (!g) return '';
+  if (g.nguon === 'file') return 'File gửi sẵn, app không theo dõi được lúc nói';
+  const y = [];
+  if (g.roi) y.push('Rời trang ' + g.roi + ' lần, ' + g.roiGiay + ' giây');
+  if (g.muc === 2 && !g.cam) y.push('Không dùng camera' + (g.lyDo ? ' (' + g.lyDo + ')' : ''));
+  if (g.gan >= 5) y.push('Đứng gần máy ' + g.gan + ' giây');
+  if (g.quay >= 8) y.push('Quay đi hoặc cúi xuống ' + g.quay + ' giây');
+  if (g.vang >= 8) y.push('Không thấy mặt ' + g.vang + ' giây');
+  if (g.dong >= 3) y.push('Có thêm người trong khung ' + g.dong + ' giây');
+  return y.join('. ');
+}
 function timBai_(maBai) { // luôn tìm lại theo mã, vì thầy cô có thể xóa hay sắp xếp dòng trong bảng
   const sh = bangBai_(), n = sh.getLastRow() - 1;
   if (n < 1) return null;
@@ -723,9 +746,9 @@ function quanTri_(bai, viec) {
   const can = function (co) { if (!co) throw new LoiMa('khong_quyen'); };
   if (viec === 'gv_xem') return { ok: true, ten: gv.ten, chu: gv.chu };
   if (viec === 'gv_chu') {
-    const c = sach_(bai.chu, 160), t = bai.tieuDe === undefined ? gv.tieuDe : sach_(bai.tieuDe, 60) || TEN_MUC_MAU;
-    bangGv_().getRange(gv.hang, 3).setValue(c); bangGv_().getRange(gv.hang, 11).setValue(t);
-    return { ok: true, ten: gv.ten, chu: c, tieuDe: t };
+    const c = bai.chu === undefined ? gv.chu : sach_(bai.chu, 160), m = MUC_GIAM[Number(bai.giam)] ? Number(bai.giam) : gv.giam, t = bai.tieuDe === undefined ? gv.tieuDe : sach_(bai.tieuDe, 60) || TEN_MUC_MAU;
+    bangGv_().getRange(gv.hang, 3).setValue(c); bangGv_().getRange(gv.hang, 11, 1, 2).setValues([[t, MUC_GIAM[m]]]);
+    return { ok: true, ten: gv.ten, chu: c, tieuDe: t, giam: m };
   }
   if (viec === 'qt_vao') return tongQuan_(gv, chu);
 
@@ -745,7 +768,7 @@ function quanTri_(bai, viec) {
   if (viec === 'qt_tieng' || viec === 'qt_phieu') {
     const b = timBai_(String(bai.maBai || ''));
     if (!b || (!chu && chuan_(b.maGv) !== chuan_(gv.ma))) throw new LoiMa('mat_bai');
-    return viec === 'qt_phieu' ? { ok: true, bai: { ma: b.ma, luc: new Date(b.luc).getTime(), ten: b.ten, lop: b.lop, chuDe: b.chuDe, phieu: b.d.phieu || null } }
+    return viec === 'qt_phieu' ? { ok: true, bai: { ma: b.ma, luc: new Date(b.luc).getTime(), ten: b.ten, lop: b.lop, chuDe: b.chuDe, phieu: b.d.phieu || null, luuY: luuY_(b.d.giam), moc: b.d.giam && b.d.giam.moc || [] } }
       : { ok: true, data: Utilities.base64Encode(DriveApp.getFileById(b.d.file).getBlob().getBytes()) };
   }
   if (viec === 'qt_tai_lop') return khoaChung_(function () { return taiLop_(chu && bai.maGv ? timGv_(bai.maGv) || gv : gv, chu, bai); });
@@ -781,7 +804,7 @@ function quanTri_(bai, viec) {
 const tenHang_ = function (k) { return k.hang === 'khac' ? k.id.slice(5) : HANG[k.hang].ten; };
 function tongQuan_(gv, chu) {
   const kq = {
-    ok: true, vai: chu ? 'chu' : 'gv', ten: gv.ten, chu: gv.chu, tieuDe: gv.tieuDe, ma: gv.ma, ganKhoa: gv.ganKhoa, doiHd: gv.doiHd, khoaChu: gv.khoaChu && !laChu_(gv),
+    ok: true, vai: chu ? 'chu' : 'gv', ten: gv.ten, chu: gv.chu, tieuDe: gv.tieuDe, giam: gv.giam, ma: gv.ma, ganKhoa: gv.ganKhoa, doiHd: gv.doiHd, khoaChu: gv.khoaChu && !laChu_(gv),
     hang: Object.keys(HANG).filter(function (h) { return chu || h !== 'khac'; }).map(function (h) { return Object.assign({ hang: h }, HANG[h]); }),
     khoa: docKhoa_(gv).map(function (k) { return { id: k.id, hang: k.hang, ten: tenHang_(k), tinh: tinhTrang_(k), goc: k.hang === 'khac' ? k.goc : undefined, taiKhoan: k.hang === 'cloudflare' ? k.goc.split('/').pop() : undefined, duoi: String(k.khoa).slice(-4), nghe: k.nghe, cham: k.cham, khoi: k.khoi, bat: k.bat }; }),
     hd: dsHd_().filter(function (h) { return h.gv === chuan_(gv.ma); }).map(function (h) { return { id: h.id, ten: h.ten, khoi: h.khoi, dung: h.dung, tiLe: h.tiLe, luc: h.luc, noiDung: h.noiDung }; }),
@@ -850,9 +873,10 @@ function dsBai_(gv, chu, maGv) {
   const sh = bangBai_(), n = sh.getLastRow() - 1;
   if (n < 1) return [];
   const dau = Math.max(2, n + 2 - 3000), cua = chuan_(chu ? maGv || gv.ma : gv.ma);
-  return sh.getRange(dau, 1, n + 2 - dau, 17).getValues().filter(function (d) { return chuan_(d[1]) === cua; }).reverse().map(function (d) {
+  const y = sh.getRange(dau, 19, n + 2 - dau, 1).getValues();
+  return sh.getRange(dau, 1, n + 2 - dau, 17).getValues().map(function (d, i) { return d.concat(y[i]); }).filter(function (d) { return chuan_(d[1]) === cua; }).reverse().map(function (d) {
     const so = function (v) { return v === '' ? null : Number(v); };
-    return { luc: new Date(d[0]).getTime(), maHs: String(d[2]), ten: String(d[3]), lop: String(d[4]), chuDe: String(d[5]), diem: so(d[6]), muc: d.slice(7, 12).map(so), trangThai: String(d[12]), phe: String(d[15]), ma: String(d[16]) };
+    return { luc: new Date(d[0]).getTime(), maHs: String(d[2]), ten: String(d[3]), lop: String(d[4]), chuDe: String(d[5]), diem: so(d[6]), muc: d.slice(7, 12).map(so), trangThai: String(d[12]), phe: String(d[15]), ma: String(d[16]), luuY: String(d[17] || '') };
   });
 }
 function dsMa_(gv) {
@@ -909,7 +933,7 @@ function themMa_(khoi, so, han, gv) {
 }
 function themGv_(ten) {
   const sh = bangGv_(), ma = maNgauNhien_('GV');
-  sh.getRange(sh.getLastRow() + 1, 1, 1, COT_GV.length).setValues([[ma, ten, '★ ' + ten + ' ★', 'Mở', '', '', '', 'Có', 'Có', 'Không', '']]);
+  sh.getRange(sh.getLastRow() + 1, 1, 1, COT_GV.length).setValues([[ma, ten, '★ ' + ten + ' ★', 'Mở', '', '', '', 'Có', 'Có', 'Không', '', '']]);
   return ma;
 }
 function maChu_() {

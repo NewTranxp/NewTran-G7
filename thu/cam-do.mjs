@@ -1,0 +1,5 @@
+import {may,mo,B} from './khung2.mjs'; import fs from 'fs';
+const m=may(); const {p}=await mo(m); const anh='data:image/png;base64,'+fs.readFileSync('mat.png').toString('base64');
+const kq=await p.evaluate(async(anh)=>{ const g=await import('./thu-vien/giam-sat.js'); await g.nap(); const im=new Image(); im.src=anh; await im.decode(); const ra=[];
+ for(const [W,H] of [[640,480],[480,640]]) for(const s of [1.6,1,.7,.5,.4,.3,.24,.18]) for(const cx of [.5,.3]){ const c=document.createElement('canvas'); c.width=W;c.height=H; const x=c.getContext('2d'); x.fillStyle='#a5a096'; x.fillRect(0,0,W,H); x.drawImage(im,W*cx-225*s,H*.42-110*s,512*s,512*s); c.videoWidth=W; c.videoHeight=H; const xem=g.taoMat(); let r; const t0=performance.now(); for(let i=0;i<4;i++) r=xem(c); ra.push([W,s,cx,'so',r.so,'cao',Math.round(r.cao),'cach',r.cach,'ngang',Math.round(r.ngang),'doc',Math.round(r.doc),Math.round((performance.now()-t0)/4)+'ms'].join(' ')); }
+ const goc=g.xoay=null; for(const [ten,bien] of [['nghieng trai',[1,0,0,1]]]){} return ra; },anh); console.log(kq.join('\n')); await B.close(); process.exit(0);
