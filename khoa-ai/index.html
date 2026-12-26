@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Gắn khóa AI chấm bài nói</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3f2a8c">
+<link rel="icon" href="../nop-bai/icon-192.png">
+<style>
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(../nop-bai/font/bvp-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(../nop-bai/font/bvp-latin-600.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url(../nop-bai/font/bvp-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(../nop-bai/font/bvp-vietnamese-400.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(../nop-bai/font/bvp-vietnamese-600.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url(../nop-bai/font/bvp-vietnamese-700.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+:root { color-scheme: light; --muc: #3f2a8c; --muc-dam: #2f1e6e; --do: #cf1f2e; --ban: #e6e9f4; --ke: #ccd4f0; --chu: #221d3d; --chu-nhat: #5d5879; --dung: #13724a; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--ban); color: var(--chu); font: 16px/1.55 "Be Vietnam Pro", system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; } button, input, select, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid #1b86e0; outline-offset: 2px; }
+.nho { font-size: 14px; color: var(--chu-nhat); }
+.dau { background: var(--muc); color: #fff; }
+.dau > div { max-width: 1040px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.dau h1 { font-size: 19px; margin-right: auto; } .dau span { color: #d8d0f5; font-size: 15px; }
+.dau button { background: none; border: 1px solid #8d7ad0; border-radius: 6px; color: #fff; padding: 6px 12px; min-height: 40px; }
+nav { background: #fff; border-bottom: 1px solid var(--ke); position: sticky; top: 0; z-index: 3; }
+nav > div { max-width: 1040px; margin: 0 auto; padding: 0 8px; display: flex; overflow-x: auto; }
+nav button { flex: none; background: none; border: 0; border-bottom: 3px solid transparent; min-height: 48px; padding: 0 14px; font-weight: 600; color: var(--chu-nhat); }
+nav button[aria-current="page"] { color: var(--muc); border-bottom-color: var(--muc); }
+main { max-width: 1040px; margin: 0 auto; padding: 18px 12px 48px; }
+.to { background: #fff; border-radius: 4px; box-shadow: 0 1px 0 #c3cae4; padding: 18px 16px 20px; } .to + .to { margin-top: 14px; }
+@media (min-width: 640px) { .to { padding: 22px 26px 26px; } }
+.to h2 { font-size: 19px; color: var(--muc); } .to h3 { font-size: 16px; margin-top: 18px; } .to > p { margin-top: 6px; }
+label.o { display: block; margin-top: 14px; font-weight: 600; }
+label.o input, label.o select, label.o textarea { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; background: #fff; border: 1.5px solid #a9a2cf; border-radius: 6px; font-weight: 400; }
+textarea { resize: vertical; line-height: 1.5; }
+.luoi { display: grid; gap: 0 16px; } @media (min-width: 640px) { .luoi { grid-template-columns: 1fr 1fr; } .luoi.ba { grid-template-columns: 1fr 1fr 1fr; } }
+.hang { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.nut { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 18px; border-radius: 6px; border: 1.5px solid var(--muc); background: #fff; color: var(--muc); font-weight: 600; text-align: center; }
+.nut.chinh { background: var(--muc); color: #fff; } .nut.chinh:hover { background: var(--muc-dam); } .nut.do { border-color: var(--do); color: var(--do); }
+.nut.nhe { min-height: 38px; padding: 4px 12px; font-size: 15px; } .nut:disabled { opacity: .5; cursor: default; }
+.nut input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; } label.nut { position: relative; cursor: pointer; } label.nut:focus-within { outline: 3px solid #1b86e0; outline-offset: 2px; }
+.tin { margin-top: 12px; padding: 10px 13px; border-radius: 6px; background: #ecebfa; } .tin:empty { display: none; } .tin.xau { background: #fdecec; color: #8e1420; } .tin.tot { background: #e6f4ec; color: #0d5236; }
+.cuon { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-align: left; font-size: 14px; color: var(--chu-nhat); white-space: nowrap; }
+th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--ke); vertical-align: middle; } td.so { font-weight: 700; font-variant-numeric: tabular-nums; } td.ma { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.khoa { border: 1px solid var(--ke); border-radius: 6px; padding: 14px 16px; margin-top: 12px; } .khoa h3 { margin: 0; }
+.dau-khoa { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .dau-khoa h3 { margin-right: auto; }
+.nhan { font-size: 14px; font-weight: 600; padding: 2px 9px; border-radius: 4px; background: #ecebfa; } .nhan.tot { background: #e6f4ec; color: #0d5236; } .nhan.xau { background: #fdecec; color: #8e1420; }
+.chon-khoi { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; } .chon-khoi label, label.tich { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-weight: 400; } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--muc); }
+dialog { border: 0; padding: 0; border-radius: 6px; width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--chu); } dialog::backdrop { background: rgba(34, 29, 61, .6); }
+.hop { padding: 20px 18px; } .hop h2 { color: var(--muc); font-size: 19px; } .hop h3 { margin-top: 16px; font-size: 16px; } .hop s { color: var(--do); } .hop b.d { color: var(--dung); } .hop li { margin: 5px 0 0 20px; }
+audio { width: 100%; margin-top: 10px; } a { color: var(--muc); }
+footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0 16px 28px; }
+.link { display: block; margin-top: 12px; padding: 10px 12px; background: #ecebfa; border-radius: 6px; font-weight: 600; overflow-wrap: anywhere; }
+.buoc { margin: 8px 0 0; padding-left: 22px; } .buoc li { margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="dau"><div><h1>Khóa AI cho các app luyện nói</h1><span id="ai"></span><button type="button" id="ra" hidden>Đăng xuất</button></div></header>
+<main>
+  <section id="oVao"><form class="to" id="donVao" style="max-width:480px;margin:24px auto 0">
+    <h2>Đăng nhập</h2><p>Dùng đúng mã của trang quản trị app Nộp bài nói: quản trị nhập mã chủ (CHU-...), giáo viên nhập mã giáo viên (GV-...).</p>
+    <label class="o">Mã<input id="ma" type="password" autocomplete="current-password" spellcheck="false" maxlength="24" required></label>
+    <label class="tich" style="margin-top:12px"><input type="checkbox" id="nhoMa"> Giữ đăng nhập 7 ngày trên máy này</label>
+    <p class="tin xau" id="loiVao" role="alert"></p><button class="nut chinh" style="width:100%;margin-top:16px" id="nutVao">Đăng nhập</button>
+  </form></section>
+  <section id="oChinh" hidden>
+    <div class="to" id="oLink"><h2>Link gửi học sinh của thầy cô</h2><p>Học sinh mở app bằng link này thì bài được nghe và chấm bằng khóa của thầy cô. <span id="muon"></span></p>
+      <label class="o">App<select id="chonApp"></select></label><span class="link" id="link"></span>
+      <div class="hang"><button class="nut chinh" type="button" id="chepLink">Chép link</button><span class="nho" id="daChep" role="status"></span></div></div>
+    <div class="to"><h2 id="tieuDs">Khóa đang dùng</h2><p id="cachDung"></p><p class="tin" id="tin" role="status"></p><div id="dsKhoa"></div></div>
+    <div class="to"><h2 id="tieuKhoa">Gắn khóa mới</h2><form id="donKhoa" autocomplete="off">
+      <label class="o">Hãng AI<select id="kHang"></select></label><p class="nho" id="kGhi" style="margin-top:8px"></p><ol class="buoc nho" id="kBuoc"></ol>
+      <label class="o" id="oTk">Account ID của Cloudflare<input id="kTk" maxlength="40" spellcheck="false" placeholder="32 ký tự, chữ và số"></label>
+      <label class="o" id="oGoc">Địa chỉ API<input id="kGoc" maxlength="200" spellcheck="false" placeholder="https://api.example.com/v1"></label>
+      <label class="o">Khóa API<input id="kKhoa" type="password" autocomplete="new-password" spellcheck="false" maxlength="400"></label>
+      <div class="luoi"><label class="o" id="oNghe">Model nghe, cách nhau bằng dấu phẩy<input id="kNghe" maxlength="400" spellcheck="false"></label><label class="o">Model chấm, cách nhau bằng dấu phẩy<input id="kCham" maxlength="400" spellcheck="false"></label></div>
+      <p style="font-weight:600;margin-top:14px">Dùng cho khối</p><div class="chon-khoi" id="kKhoi"></div>
+      <label class="tich" style="margin-top:10px"><input type="checkbox" id="kPhi"> Khóa này tính tiền, chỉ dùng khi mọi khóa miễn phí đã hết lượt</label>
+      <label class="o" id="oToiDa">Mỗi ngày dùng khóa trả phí tối đa mấy lượt<input id="kToiDa" type="number" min="10" max="20000" step="10" inputmode="numeric"></label>
+      <div class="hang"><button class="nut chinh" id="luuKhoa">Lưu và thử khóa</button><button class="nut" type="button" id="thoi" hidden>Thôi sửa</button></div>
+      <p class="nho" style="margin-top:12px">Mỗi hãng gắn một khóa của chính thầy cô. Khóa nằm trên máy chủ, trang này chỉ thấy 4 ký tự cuối. Bản ghi âm và lời nói của học sinh được gửi tới hãng AI để chấm, không gửi tên và lớp.</p></form></div>
+    <div class="to" id="oGv" hidden><h2>Giáo viên đã vào trang này</h2><p>Cấp mã và quyền gắn khóa cho giáo viên ở <a href="../nop-bai/quan-tri.html">trang quản trị app Nộp bài nói</a>, mục Giáo viên.</p><p class="tin" id="tinGv" role="status"></p><div class="cuon"><table id="bangGv"></table></div></div>
+  </section>
+</main>
+<footer>© New Tran. Giữ mọi quyền.</footer>
+<script>
+"use strict";
+(() => {
+  // © New Tran. Giữ mọi quyền.
+  const MAY_CHAM = "https://script.google.com/macros/s/AKfycbx5jo6XkaPiMZdYygWpTDxLlrEXzgXpUSykLfy4Lkryh0ruJRWvtfSJNVIakQF5tIGBiA/exec"; // máy chủ giữ khóa
+  const APP = [["NewTran-G6", "Luyện nói lớp 6"], ["NewTran-G6-experience", "Luyện nói lớp 6, bản experience"], ["NewTran-G7", "Luyện nói lớp 7"], ["NewTran-G8", "Luyện nói lớp 8"], ["NewTran-G9", "Luyện nói lớp 9"], ["NewTran-Phong-Noi", "Phòng nói New Tran"]];
+  const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const kho = (k) => ({ doc() { try { return k.getItem("kk_phien") || ""; } catch (e) { return ""; } }, ghi(v) { try { v ? k.setItem("kk_phien", v) : k.removeItem("kk_phien"); } catch (e) {} } });
+  const lau = kho(localStorage), tam = kho(sessionStorage);
+  const LOI = {
+    sai_ma: "Mã không đúng.", khoa: "Mã này đang bị khóa.", het_han: "Mã này đã hết hạn.", cho: "Nhập sai nhiều lần quá, đợi 10 phút rồi thử lại.", mang: "Chưa kết nối được máy chủ. Kiểm tra mạng rồi bấm lại.",
+    so_gv: "Chưa hỏi được sổ giáo viên của app Nộp bài nói. Đợi một phút rồi thử lại.", chua_cai: "Máy chủ chưa bật phần gắn khóa.", het_phien: "Phiên đăng nhập đã hết hạn, thầy cô nhập lại mã nhé.",
+    khong_quyen: "Quản trị chưa cấp quyền gắn khóa AI cho mã này.", khoa_sai: "Khóa API chưa đúng. Dán lại đủ cả khóa, không có dấu cách.", tai_khoan_sai: "Account ID của Cloudflare gồm 32 chữ và số.",
+    goc_sai: "Địa chỉ API phải có dạng https://api.ten-hang.com/v1.", gemini: "Đây là khóa của Google Gemini. Google không cho dùng Gemini API trong trang mà người dưới 18 tuổi có thể vào, nên app không nhận.",
+    thieu_model: "Ghi tên model nghe hoặc model chấm.", thieu_khoi: "Chọn ít nhất một khối.", qua_nhieu: "Mỗi người gắn tối đa 10 khóa. Gỡ bớt khóa không dùng rồi thử lại."
+  };
+  const GHI = {
+    cloudflare: ["Miễn phí mỗi ngày, vừa nghe vừa chấm. Có máy nghe riêng để chấm phát âm và độ trôi chảy, nên hợp để đứng đầu.", ["Mở <a href='https://dash.cloudflare.com' target='_blank' rel='noopener'>dash.cloudflare.com</a> và đăng nhập.", "Vào Workers AI, bấm Use REST API.", "Bấm Create a Workers AI API Token, tạo xong thì chép khóa. Chép luôn Account ID ở cùng trang."]],
+    groq: ["Miễn phí mỗi ngày, vừa nghe vừa chấm, không cần thẻ. Phát âm ước lượng theo độ rõ khi máy nghe.", ["Mở <a href='https://console.groq.com/keys' target='_blank' rel='noopener'>console.groq.com/keys</a> và đăng nhập.", "Bấm Create API Key, đặt tên rồi chép khóa ngay vì chỉ hiện một lần."]],
+    cerebras: ["Có mức dùng thử miễn phí. Chỉ chấm nội dung, không nghe được, nên cần thêm khóa khác để nghe.", ["Mở <a href='https://cloud.cerebras.ai' target='_blank' rel='noopener'>cloud.cerebras.ai</a> và đăng nhập.", "Vào mục API Keys, tạo khóa rồi chép."]],
+    openai: ["Trả tiền theo lượt. Không có điểm phát âm. OpenAI yêu cầu học sinh từ 13 tuổi nên app để sẵn khối 8 và 9.", ["Mở <a href='https://platform.openai.com/api-keys' target='_blank' rel='noopener'>platform.openai.com/api-keys</a>, tạo khóa rồi chép."]],
+    claude: ["Trả tiền theo lượt. Chỉ chấm nội dung, không nghe được, nên cần thêm khóa khác để nghe.", ["Mở <a href='https://platform.claude.com' target='_blank' rel='noopener'>platform.claude.com</a>, vào API Keys, tạo khóa rồi chép."]],
+    khac: ["Dành cho hãng có API theo chuẩn OpenAI, gắn được nhiều hãng. Trước khi gắn, xem hãng đó có cho dùng với học sinh dưới 18 tuổi không.", []]
+  };
+  let phien = lau.doc() || tam.doc(), tq = null, may = "";
+  try { may = localStorage.getItem("nb_may") || ""; } catch (e) {}
+  if (may.length < 8) { may = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14); try { localStorage.setItem("nb_may", may); } catch (e) {} }
+
+  async function goi(viec, them, giay = 60) {
+    const ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), giay * 1000);
+    let d;
+    try { d = await (await fetch(MAY_CHAM, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal, redirect: "follow", body: JSON.stringify({ viec: "khoa_" + viec, phien, ...them }) })).json(); }
+    catch (e) { throw new Error(LOI.mang); } finally { clearTimeout(hen); }
+    if (d.ok) return d;
+    if (tq && (d.code === "het_phien" || d.code === "khoa")) thoat(LOI[d.code]);
+    throw Object.assign(new Error(LOI[d.code] || "Máy chủ gặp lỗi. Thử lại sau một chút."), { code: d.code });
+  }
+  const bao = (id, chu, kieu) => { const e = $(id); e.textContent = chu || ""; e.className = "tin" + (kieu ? " " + kieu : ""); };
+  async function lam(nut, tin, viec) { // khóa nút trong lúc chờ, tránh bấm hai lần
+    if (nut && nut.disabled) return; if (nut) nut.disabled = true;
+    try { await viec(); } catch (e) { console.log(e); bao(tin, e.message, "xau"); } finally { if (nut) nut.disabled = false; }
+  }
+
+  function thoat(loi) { phien = ""; tq = null; lau.ghi(""); tam.ghi(""); $("oChinh").hidden = $("ra").hidden = true; $("oVao").hidden = false; $("ai").textContent = ""; $("ma").value = ""; bao("loiVao", loi, "xau"); }
+  $("donVao").addEventListener("submit", (e) => { e.preventDefault(); bao("loiVao", ""); lam($("nutVao"), "loiVao", async () => {
+    const d = await goi("vao", { ma: $("ma").value.trim(), may }); phien = d.phien; ($("nhoMa").checked ? lau : tam).ghi(phien); $("ma").value = ""; nhan(d);
+  }); });
+  $("ra").onclick = () => { goi("ra").catch(() => {}); thoat(""); };
+
+  const gio = (t) => { const d = new Date(t), h = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }); return d.toDateString() === new Date().toDateString() ? h : h + " ngày " + d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }); };
+  function nghiChu(n) {
+    const ten = n.viec === "*" ? "Khóa này" : `${n.viec === "nghe" ? "Nghe" : "Chấm"} bằng ${n.model}`;
+    if (n.ma === "khoa_hong") return `${ten} bị hãng từ chối, xem lại khóa hoặc tên model.`;
+    if (n.den > Date.now()) return `${ten} ${n.ma === "het_luot" ? "đã hết lượt" : "đang bận"}, dùng lại lúc ${gio(n.den)}.`;
+    return n.ma === "loi_ai" ? `${ten} vừa trả lời lỗi: ${n.chu}` : "";
+  }
+  function the(k, i, san) {
+    const chu = k.tinh.nghi.map(nghiChu).filter(Boolean);
+    return `<div class="khoa"><div class="dau-khoa"><h3>${san ? "" : i + 1 + ". "}${esc(k.ten)}</h3>${k.phi ? `<span class="nhan">Trả phí</span>` : ""}<span class="nhan ${k.bat ? "tot" : "xau"}">${k.bat ? "Đang bật" : "Đang tắt"}</span></div>
+      <p class="nho" style="margin-top:6px">${san ? "Đứng đầu khóa chung, không cần gắn khóa." : `Khóa kết thúc bằng ${esc(k.duoi)}. ${k.nghe ? `Nghe: ${esc(k.nghe)}. ` : ""}${k.cham ? `Chấm: ${esc(k.cham)}. ` : ""}Dùng cho khối ${k.khoi.join(", ")}.${k.phi ? ` Tối đa ${k.toiDa} lượt mỗi ngày.` : ""}`}</p>
+      <p style="margin-top:6px">Hôm nay đã nghe ${k.tinh.nghe} câu, chấm ${k.tinh.cham} lượt.${chu.length ? "" : " Chưa chỗ nào hết lượt."}</p>${chu.map((c) => `<p class="nho">${esc(c)}</p>`).join("")}<p class="nho" data-ket="${esc(k.id)}"></p>
+      <div class="hang"><button class="nut nhe" type="button" data-thu="${esc(k.id)}">Thử khóa</button>${san ? "" : `<button class="nut nhe" type="button" data-sua="${esc(k.id)}">Sửa</button>${i ? `<button class="nut nhe" type="button" data-len="${esc(k.id)}">Dùng trước</button>` : ""}<button class="nut nhe" type="button" data-bat="${esc(k.id)}">${k.bat ? "Tắt" : "Bật"}</button><button class="nut nhe do" type="button" data-bo="${esc(k.id)}">Gỡ khóa</button>`}</div></div>`;
+  }
+  function nhan(d) {
+    tq = d; const chu = d.vai === "chu";
+    $("oVao").hidden = true; $("oChinh").hidden = $("ra").hidden = false; $("ai").textContent = (chu ? "Quản trị: " : "Giáo viên: ") + d.ten;
+    $("oLink").hidden = chu; $("oGv").hidden = !chu; $("tieuDs").textContent = chu ? "Khóa chung cho mọi lớp" : "Khóa đang dùng";
+    $("cachDung").textContent = chu ? "Học sinh mở link thường của 6 app luyện nói đều dùng khóa chung, không cần đổi link. App dùng từ trên xuống, hãng này hết lượt miễn phí thì tự sang hãng kế. Khóa trả phí luôn để sau cùng."
+      : "App dùng từ trên xuống, hãng này hết lượt miễn phí thì tự sang hãng kế. Khóa trả phí luôn để sau cùng.";
+    $("muon").textContent = d.muon ? "Khóa của thầy cô hết lượt thì app mượn khóa chung của quản trị." : "Quản trị không cho mượn khóa chung, nên hết lượt là học sinh phải chờ.";
+    if (!$("chonApp").options.length) $("chonApp").innerHTML = APP.map(([m, t]) => `<option value="${m}">${t}</option>`).join("");
+    veLink();
+    $("dsKhoa").innerHTML = (chu ? the(d.san, 0, true) : "") + (d.khoa.length ? d.khoa.map((k, i) => the(k, i)).join("") : `<p class="tin">${chu ? "Chưa gắn thêm khóa nào. Cloudflare có sẵn hết lượt là học sinh phải chờ tới 7 giờ sáng hôm sau, nên gắn thêm ít nhất khóa Groq ở khung bên dưới." : d.muon ? "Thầy cô chưa gắn khóa riêng, học sinh đang dùng khóa chung của quản trị." : "Chưa có khóa nào nên bài chưa được chấm. Gắn khóa đầu tiên ở khung bên dưới."}</p>`);
+    if (!$("kHang").options.length) { $("kHang").innerHTML = d.hang.map((h) => `<option value="${h.hang}">${esc(h.ten)}${h.phi ? ", trả phí" : h.hang === "khac" ? "" : ", miễn phí"}</option>`).join(""); $("kHang").value = "groq"; chonHang(); }
+    if (chu) $("bangGv").innerHTML = d.gv.length ? `<tr><th>Giáo viên</th><th>Khóa riêng</th><th>Hôm nay</th><th>Cho dùng</th><th>Mượn khóa chung</th></tr>` + d.gv.map((g) => `<tr><td>${esc(g.ten)}</td><td>${g.khoa.length ? esc(g.khoa.join(", ")) : "Chưa gắn"}</td><td>${g.nghe} câu nghe, ${g.cham} lượt chấm</td>${[["bat", "Cho dùng"], ["muon", "Mượn khóa chung"]].map(([m, t]) => `<td><input type="checkbox" data-gv="${esc(g.ma)}" data-muc="${m}" ${g[m] ? "checked" : ""} aria-label="${t}, ${esc(g.ten)}"></td>`).join("")}</tr>`).join("") : `<tr><td>Chưa có giáo viên nào vào trang này.</td></tr>`;
+  }
+  const veLink = () => { $("link").textContent = tq.link ? `https://newtranxp.github.io/${$("chonApp").value}/?gv=${tq.link}` : ""; $("daChep").textContent = ""; };
+  $("chonApp").onchange = veLink;
+  $("chepLink").onclick = async () => { try { await navigator.clipboard.writeText($("link").textContent); $("daChep").textContent = "Đã chép, thầy cô dán vào nhóm lớp."; } catch (e) { $("daChep").textContent = "Máy không cho chép, thầy cô giữ vào link để chép tay."; } };
+
+  // ---------- gắn, sửa, thử khóa ----------
+  const khoiO = (chon) => { $("kKhoi").innerHTML = [6, 7, 8, 9].map((k) => `<label><input type="checkbox" value="${k}" ${chon.includes(k) ? "checked" : ""}> Khối ${k}</label>`).join(""); };
+  function chonHang(k, sua) {
+    const h = tq.hang.find((x) => x.hang === $("kHang").value), [ghi, buoc] = GHI[h.hang]; k = k || (h.hang === "khac" ? null : tq.khoa.find((x) => x.id === h.hang));
+    $("kGhi").textContent = ghi; $("kBuoc").innerHTML = buoc.map((b) => `<li>${b}</li>`).join("");
+    $("oTk").hidden = h.hang !== "cloudflare"; $("oGoc").hidden = h.hang !== "khac"; $("oNghe").hidden = h.hang === "claude" || h.hang === "cerebras";
+    $("kTk").value = k && k.taiKhoan || ""; $("kGoc").value = k && k.goc || ""; $("kKhoa").value = ""; $("kKhoa").placeholder = k ? `Để trống là giữ khóa đang dùng (…${k.duoi})` : "Dán khóa vào đây";
+    $("kNghe").value = k ? k.nghe : h.nghe; $("kCham").value = k ? k.cham : h.cham; khoiO(k ? k.khoi : h.khoi); $("kPhi").checked = k ? k.phi : h.phi; $("kToiDa").value = k ? k.toiDa : h.toiDa; $("oToiDa").hidden = !$("kPhi").checked;
+    $("tieuKhoa").textContent = k ? "Sửa khóa " + k.ten : "Gắn khóa mới"; $("thoi").hidden = !sua;
+  }
+  $("kHang").addEventListener("change", () => chonHang());
+  $("kPhi").addEventListener("change", () => { $("oToiDa").hidden = !$("kPhi").checked; });
+  $("thoi").onclick = () => chonHang();
+  const oKet = (id) => [...document.querySelectorAll("[data-ket]")].find((x) => x.dataset.ket === id);
+  async function thu(id) {
+    const o = oKet(id); if (o) o.textContent = "Đang thử từng model, có thể mất một phút.";
+    try {
+      const d = await goi("thu", { id }, 200); nhan(d); const moi = oKet(id);
+      if (moi) moi.innerHTML = d.kq.map((t) => `<span class="nhan ${t.tot ? "tot" : "xau"}" style="display:inline-block;margin:4px 6px 0 0">${esc(`${t.viec === "nghe" ? "Nghe" : "Chấm"} bằng ${t.model}: ${t.tot ? `chạy tốt, ${String(t.giay).replace(".", ",")} giây` : "lỗi, " + t.loi}`)}</span>`).join("");
+    } catch (e) { const x = oKet(id); if (x) x.textContent = e.message; }
+  }
+  $("donKhoa").addEventListener("submit", (e) => { e.preventDefault(); lam($("luuKhoa"), "tin", async () => {
+    const d = await goi("luu", { hang: $("kHang").value, khoa: $("kKhoa").value.trim(), taiKhoan: $("kTk").value, goc: $("kGoc").value, nghe: $("kNghe").value, cham: $("kCham").value, khoi: [...$("kKhoi").querySelectorAll("input:checked")].map((i) => Number(i.value)), phi: $("kPhi").checked, toiDa: Number($("kToiDa").value) });
+    nhan(d); chonHang(); bao("tin", "Đã lưu khóa.", "tot"); $("tin").scrollIntoView({ block: "center" }); await thu(d.id);
+  }).then(() => { if ($("tin").classList.contains("xau")) $("tin").scrollIntoView({ block: "center" }); }); });
+  $("dsKhoa").addEventListener("click", (e) => {
+    const n = e.target.closest("button"); if (!n) return; const { thu: t, sua, len, bat, bo } = n.dataset, k = (id) => tq.khoa.find((x) => x.id === id);
+    if (t) lam(n, "tin", () => thu(t));
+    if (sua) { $("kHang").value = k(sua).hang; chonHang(k(sua), true); $("tieuKhoa").scrollIntoView({ behavior: "smooth" }); }
+    if (len) lam(n, "tin", async () => { nhan(await goi("sua", { id: len, muc: "len" })); bao("tin", "Đã đổi thứ tự.", "tot"); });
+    if (bat) lam(n, "tin", async () => { const co = !k(bat).bat; nhan(await goi("sua", { id: bat, muc: "bat", co })); bao("tin", co ? "Đã bật khóa." : "Đã tắt khóa.", "tot"); });
+    if (bo) { if (n.dataset.chac) lam(n, "tin", async () => { nhan(await goi("sua", { id: bo, muc: "xoa" })); chonHang(); bao("tin", "Đã gỡ khóa.", "tot"); }); else { n.dataset.chac = "1"; n.textContent = "Bấm lần nữa để gỡ"; setTimeout(() => { if (n.isConnected) { delete n.dataset.chac; n.textContent = "Gỡ khóa"; } }, 5000); } }
+  });
+  $("bangGv").addEventListener("change", (e) => { const o = e.target; if (o.dataset.gv) lam(o, "tinGv", async () => { try { nhan(await goi("gv", { ma: o.dataset.gv, muc: o.dataset.muc, co: o.checked })); bao("tinGv", "Đã lưu.", "tot"); } catch (x) { o.checked = !o.checked; throw x; } }); });
+
+  if (phien) goi("xem").then(nhan).catch((e) => { if (e.code) thoat(e.code === "het_phien" ? "" : e.message); else bao("loiVao", e.message, "xau"); });
+})();
+</script>
+</body>
+</html>
