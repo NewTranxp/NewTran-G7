@@ -148,6 +148,8 @@
       .ai-errors li { margin-bottom: 6px; }
       .ai-better { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; }
       .ai-better button { margin-top: 8px; }
+      .ai-gv { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #e3e6e8; }
+      .ai-gv a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid #cfd6da; background: #fff; color: var(--text-main); font-size: 14px; font-weight: 600; text-decoration: none; }
     </style>
 
     <!-- ===== THÊM MỚI: hàng ô số để chọn câu bất kỳ ở Bước 2 ===== -->
@@ -336,6 +338,8 @@
           <button id="aiSendBtn" class="btn-secondary" type="button" hidden>📤 Gửi thầy cô</button>
         </div>
         <div id="aiResult"></div>
+        <!-- ===== THÊM MỚI: thầy cô gắn nhiều khóa AI để chấm bài, app tự xoay vòng ===== -->
+        <p class="ai-gv"><a href="https://newtranxp.github.io/NewTran-G7/khoa-ai/" target="_blank" rel="noopener">🔑 Thầy cô: gắn khóa AI chấm bài</a></p>
       </div>
 
       <div class="footer">© New Tran English App – Tân Trần Ngọc &amp; Google Apps Script</div>
@@ -1577,6 +1581,8 @@
       const AI_GRADER_URL = "https://newtran-cham-diem.anhb7740.workers.dev";
       // Dán địa chỉ hộp nhận bài (Google Apps Script) để bản ghi âm và phiếu chấm tự vào Drive:
       const DRIVE_BOX_URL = "https://script.google.com/macros/s/AKfycbzbQCaOE6C-UdxrUhjFAFjSPMj_bt3cQpHPhRai9TqHN42lq1Lyd2NvI8gJPLXNBrnO/exec";
+      // Máy chủ giữ các khóa AI thầy cô gắn, chấm thay khi Cloudflare hết lượt:
+      const KEY_GRADER_URL = "https://script.google.com/macros/s/AKfycbx5jo6XkaPiMZdYygWpTDxLlrEXzgXpUSykLfy4Lkryh0ruJRWvtfSJNVIakQF5tIGBiA/exec";
 
       (() => {
         const ONE = TOTAL_QUESTIONS === 1; // app lớp 9: mỗi chủ đề một bài nói dài, máy chấm hiểu đó là câu 6
@@ -1817,7 +1823,33 @@
         }
 
         // ---------- Gọi máy chấm ----------
-        const post = (path, body, seconds) => send(AI_GRADER_URL.trim().replace(/\/+$/, "") + path, body, seconds);
+        // Link thường: Cloudflare như trước giờ, hết lượt hay hỏng thì sang các khóa AI thầy cô gắn. Link riêng của giáo viên (?gv=...): khóa của thầy cô đó trước
+        const GV = (/[?&]gv=([a-z0-9]{6,12})(?:&|$)/.exec(location.search) || [])[1] || "";
+        const nextQuota = () => (Math.floor(Date.now() / 86400000) + 1) * 86400000; // 7 giờ sáng mai
+        let cloudflareOut = 0, noKeysUntil = 0;
+        const byCloudflare = (path, body, seconds) => send(AI_GRADER_URL.trim().replace(/\/+$/, "") + path, body, seconds);
+        const byKeys = (path, body, seconds, hetSan) => send(KEY_GRADER_URL, JSON.stringify(path.startsWith("/nghe")
+          ? { viec: "ai_nghe", gv: GV, hetSan, khoi: Number((/khoi=(\d)/.exec(path) || [])[1]), loai: /type=wav/.test(path) ? "wav" : "mp3", audio: body }
+          : { viec: "ai_cham", gv: GV, hetSan, khoi: JSON.parse(body).khoi, bai: JSON.parse(body) }), seconds + 60);
+        async function post(path, body, seconds) {
+          let err = null;
+          if (GV) {
+            try { return await byKeys(path, body, seconds, false); }
+            catch (e) { if (e.code === "mang") return byCloudflare(path, body, seconds); err = e; } // không vào được máy chủ khóa thì vẫn chấm như cũ
+          } else {
+            if (Date.now() >= cloudflareOut) {
+              try { return await byCloudflare(path, body, seconds); }
+              catch (e) { if (e.code === "mang") throw e; if (e.code === "het_luot") cloudflareOut = nextQuota(); err = e; }
+            }
+            err = err || Object.assign(new Error("het_luot"), { code: "het_luot" });
+            if (Date.now() >= noKeysUntil) {
+              try { return await byKeys(path, body, seconds, err.code === "het_luot"); }
+              catch (e) { if (e.raw === "chua_cai") noKeysUntil = Date.now() + 600000; else if (e.code === "ban" || e.code === "het_luot") err = e; }
+            }
+          }
+          if (err.code === "het_luot") freshAt = err.wait ? Math.min(nextQuota(), Date.now() + err.wait * 1000) : nextQuota();
+          throw err;
+        }
 
         // Mạng chập chờn thì tự gửi lại, tối đa 3 lần. Gửi trùng không sao: hộp nhận bài nhớ mã bài
         async function send(url, body, seconds) {
@@ -1831,11 +1863,10 @@
               });
               const data = await r.json();
               if (data.ok) return data;
-              throw Object.assign(new Error(data.code || data.loi), { code: ERRORS[data.code] ? data.code : "loi" });
+              throw Object.assign(new Error(data.code || data.loi), { code: ERRORS[data.code] ? data.code : "loi", raw: data.code, wait: data.cho });
             } catch (e) {
               const code = e.code && ERRORS[e.code] ? e.code : "mang";
-              if (code === "het_luot") freshAt = (Math.floor(Date.now() / 86400000) + 1) * 86400000;
-              if (attempt >= 3 || code === "het_luot" || code === "het_lan") throw Object.assign(new Error(String(e)), { code });
+              if (attempt >= 3 || code === "het_luot" || code === "het_lan" || e.raw === "chua_cai") throw Object.assign(new Error(String(e)), { code, raw: e.raw, wait: e.wait });
               await sleep(code === "ban" ? 5000 * attempt : 1500 * attempt);
             } finally { clearTimeout(timer); }
           }
@@ -2013,7 +2044,7 @@
           submitId = submitId || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
           const id = submitId, mySession = session;
           const note = (text, isError) => { if (mySession === session) driveSay(text, isError); };
-          const box = (o) => send(DRIVE_BOX_URL.trim(), JSON.stringify({ ma: id, ...who, ...o }), 120);
+          const box = (o) => send(DRIVE_BOX_URL.trim(), JSON.stringify({ ma: id, ...who, ...(GV ? { gv: GV } : {}), ...o }), 120);
           sending = true; failCode = ""; refresh();
           let saved = false, warn = ""; // warn: rời trang, quay đi, cúi xuống lúc nói
           // Chưa lưu xong bản ghi âm mà đóng trang thì mất bài: trình duyệt hỏi lại trước khi đóng
