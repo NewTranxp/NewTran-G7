@@ -17,7 +17,7 @@ const TEN_BANG = 'Mã kích hoạt';
 const COT = ['Mã', 'Họ tên', 'Lớp', 'Trạng thái', 'Hết hạn', 'Máy đang dùng', 'Kích hoạt lúc', 'Dùng gần nhất', 'Đã đổi máy', 'Mã máy', 'Giáo viên'];
 const BANG_GV = 'Giáo viên';
 const COT_GV = ['Mã giáo viên', 'Họ tên', 'Dòng chữ chạy', 'Trạng thái', 'Hết hạn', 'Hộp nhận bài', 'Máy chấm', 'Được gắn khóa AI', 'Được đổi hướng dẫn chấm', 'Dùng khóa AI của chủ', 'Tên mục bài mẫu', 'Chống nhìn bài'];
-const MUC_GIAM = ['Nhẹ', 'Vừa', 'Chặt']; // Nhẹ: ghi lại lúc rời trang. Vừa: chỉ nhận bài ghi trong app. Chặt: thêm camera, đứng xa 1 mét
+const MUC_GIAM = ['Nhẹ', 'Vừa', 'Chặt']; // Nhẹ: ghi lại lúc rời trang. Vừa: chỉ nhận bài ghi trong app. Chặt: thêm camera
 const TEN_MUC_MAU = 'Hướng dẫn phát âm bài nói'; // tên mục bài mẫu hiện cho học sinh, giáo viên sửa được
 const BANG_BAI = 'Bài nộp';
 const COT_BAI = ['Thời gian', 'Giáo viên', 'Mã học sinh', 'Họ tên', 'Lớp', 'Chủ đề', 'Điểm', 'Phát âm', 'Trôi chảy', 'Ngữ pháp', 'Từ vựng', 'Đúng ý', 'Trạng thái', 'Bản ghi âm', 'Phiếu chấm', 'Lời phê', 'Mã bài', 'Dữ liệu', 'Lưu ý khi nói'];
@@ -338,7 +338,7 @@ function nop_(bai, hs) {
 function docGiam_(g) {
   if (!g || typeof g !== 'object') return null;
   const so = function (v, tran) { return Math.min(tran, Math.max(0, Math.round(Number(v) || 0))); }, k = { muc: so(g.muc, 2), nguon: g.nguon === 'app' ? 'app' : 'file', cam: !!g.cam, lyDo: sach_(g.lyDo, 80) };
-  ['giay', 'roi', 'roiGiay', 'gan', 'quay', 'vang', 'dong'].forEach(function (c) { k[c] = so(g[c], 9999); });
+  ['giay', 'roi', 'roiGiay', 'chia', 'quay', 'vang', 'dong'].forEach(function (c) { k[c] = so(g[c], 9999); });
   k.moc = (Array.isArray(g.moc) ? g.moc : []).slice(0, 20).filter(Array.isArray).map(function (m) { return [so(m[0], 9999), sach_(m[1], 6), so(m[2], 9999)]; });
   return k;
 }
@@ -348,7 +348,7 @@ function luuY_(g) {
   const y = [];
   if (g.roi) y.push('Rời trang ' + g.roi + ' lần, ' + g.roiGiay + ' giây');
   if (g.muc === 2 && !g.cam) y.push('Không dùng camera' + (g.lyDo ? ' (' + g.lyDo + ')' : ''));
-  if (g.gan >= 5) y.push('Đứng gần máy ' + g.gan + ' giây');
+  if (g.chia >= 3) y.push('Không mở app hết màn hình ' + g.chia + ' giây');
   if (g.quay >= 8) y.push('Quay đi hoặc cúi xuống ' + g.quay + ' giây');
   if (g.vang >= 8) y.push('Không thấy mặt ' + g.vang + ' giây');
   if (g.dong >= 3) y.push('Có thêm người trong khung ' + g.dong + ' giây');
