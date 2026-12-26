@@ -14,6 +14,7 @@ Thư mục này đứng riêng, không đụng tới app lớp 7 và không dùn
 
 ## Trang
 - Đổi giao diện: tăng `PHIEN_BAN` trong `index.html` và số trong `phien-ban.txt` cho bằng nhau, máy học sinh sẽ được nhắc tải lại.
+- Mỗi mã học sinh nộp 1 lần mỗi ngày. Chỗ khóa thật là `TOI_DA_MOI_HS` trong `Code.gs`; `MOI_NGAY` trong `index.html` chỉ để hiện chữ, đổi thì đổi cả hai.
 - Link giao bài: `?cd=Chủ đề&de=Đề bài`, hoặc `?bai=<mã bài mẫu>`.
 - `bai-mau.json`: lời bài mẫu có sẵn của từng chủ đề, tiếng lấy từ kho New-Tran-Speaking-App (thẻ `giong-1`).
 - `sw.js` chỉ nhận file được chia sẻ từ app Ghi âm khi đã cài trang ra màn hình chính Android.

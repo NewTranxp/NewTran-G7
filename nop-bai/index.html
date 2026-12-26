@@ -85,7 +85,7 @@ label.o textarea { resize: vertical; min-height: 64px; }
 .loi { color: var(--do); font-size: 15px; margin-top: 6px; }
 .loi:empty, .tin:empty { display: none; }
 /* Giữ sẵn một dòng cho lời nhắc, để nút bên dưới không nhảy chỗ đúng lúc con bấm */
-.nhac { min-height: 30px; padding-top: 6px; } .nhac p { margin: 0; } .nhac .loi:not(:empty) + p { display: none; }
+.nhac { min-height: 30px; padding-top: 6px; } .nhac p { margin: 0; }
 
 /* ---------- Chọn file, ghi âm ---------- */
 .nhan { margin-top: 18px; }
@@ -250,7 +250,8 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
         <label class="dong" style="flex:1 1 300px"><span>Họ và tên</span><input id="ten" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60" placeholder="Nguyễn Văn An" aria-describedby="loiTen"></label>
         <label class="dong lop"><span>Lớp</span><input id="lop" autocomplete="off" autocapitalize="characters" enterkeyhint="done" maxlength="10" placeholder="7A" aria-describedby="loiTen"></label>
       </div>
-      <div class="nhac"><p class="loi" id="loiTen" role="alert"></p><p class="nho" id="conLan" hidden></p></div>
+      <div class="nhac"><p class="loi" id="loiTen" role="alert"></p></div>
+      <p class="tin" id="conLan" style="margin-top:0" hidden></p>
 
       <div id="oChuDe">
         <label class="o">Chủ đề<select id="chuDe"><option value="">Ghi lớp trước để hiện chủ đề</option></select></label>
@@ -305,6 +306,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   <section id="v-ds" hidden></section>
 </main>
 
+<dialog id="hopNop" aria-labelledby="nopHoi"><div class="hop"><h2 id="nopHoi">Con chắc chắn nộp bài này chứ?</h2><p id="nopGi" style="margin-top:8px"></p><p class="tin xau"><b>Mỗi ngày con chỉ được nộp 1 lần.</b> Nộp rồi thì hôm nay không nộp lại hay đổi bài khác được nữa.</p><div class="hang"><button class="nut chinh" type="button" data-tra="nop">Nộp bài này</button><button class="nut" type="button" data-tra="nghe">Nghe lại đã</button></div></div></dialog>
 <dialog id="hopAnh"><div class="hop"><h2>Ảnh phiếu điểm</h2><p style="margin-top:6px">Con nhấn giữ vào ảnh, rồi chọn lưu ảnh hoặc chia sẻ.</p><img id="anhPhieu" alt="Ảnh phiếu điểm"><div class="hang"><button class="nut" type="button" data-dong>Đóng</button></div></div></dialog>
 
 <footer class="chan-trang"><p id="banQuyen"></p><p><a href="quan-tri.html">Dành cho thầy cô</a></p></footer>
@@ -315,19 +317,20 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   // © New Tran. Giữ mọi quyền. Trang chỉ chạy khi có mã trong sổ của New Tran.
   // Máy chủ là một Google Script riêng (mã nguồn: may-chu/Code.gs ở kho gốc). Không chung lượt chấm với các app lớp 6, 7, 8, 9
   const MAY_CHU = "https://script.google.com/macros/s/AKfycbySnoC3sNtlu4BoQHiwGpzv181subtEGcooyWg19rtq4j85_RyyPmVcowsVhwPNNlvT/exec";
-  const PHIEN_BAN = "1";        // đổi cùng lúc với file phien-ban.txt thì máy học sinh được nhắc tải lại
+  const PHIEN_BAN = "2";        // đổi cùng lúc với file phien-ban.txt thì máy học sinh được nhắc tải lại
   const CHU_CHAY = "★ Mr. Tân Trần Ngọc – Xuân Phú lower secondary school ★";
   const NGOAI_TUYEN = 7;        // mất mạng vẫn vào được mấy ngày kể từ lần hỏi sổ mã gần nhất
   const RATE = 16000;
   const CHAM_TOI_DA = 183;      // giây: máy chấm nghe 3 phút đầu cho đỡ tốn lượt, thầy cô vẫn nhận đủ cả bài
   const GIONG_MAU = "https://cdn.jsdelivr.net/gh/anhb7740-wq/New-Tran-Speaking-App@giong-1/anna/"; // bài mẫu có sẵn, cùng kho giọng với Phòng nói
   const TEN_MUC_MAU = "Hướng dẫn phát âm bài nói";
+  const MOI_NGAY = 1;           // số lần nộp mỗi ngày, máy chủ mới là chỗ khóa thật (TOI_DA_MOI_HS)
   const DAI_TOI_DA = 12 * 60;   // giây
   const NANG_TOI_DA = 80 * 1024 * 1024;
   const GIU_PHIEU = 30, GIU_TIENG = 6; // mỗi máy giữ 30 phiếu mới nhất, 6 bài mới nhất còn nghe lại được
   const MUC = [["pronunciation", "Phát âm"], ["fluency", "Trôi chảy"], ["grammar", "Ngữ pháp"], ["vocabulary", "Từ vựng"], ["relevance", "Đúng ý"]];
   const LOI = {
-    het_lan: "Hôm nay con đã nộp đủ 2 lần. Mai con nộp tiếp nhé.",
+    het_lan: `Hôm nay con đã nộp bài rồi. Mỗi ngày con chỉ được nộp ${MOI_NGAY} lần, mai con nộp tiếp nhé.`,
     qua_dong: "Hôm nay app đã nhận đủ số bài. Bài vẫn còn trong máy con, mai con bấm Gửi lại nhé.",
     het_luot: "Máy chấm đang hết lượt. Có lượt là máy tự chấm bài của con, con mở lại trang này để xem điểm.",
     chua_cai: "Thầy cô chưa bật máy chấm. Bật xong thì máy tự chấm bài của con, con mở lại trang này để xem điểm.",
@@ -336,8 +339,8 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     mang: "Mạng yếu nên chưa xong. Bài vẫn còn trong máy, con kiểm tra mạng rồi bấm lại.",
     loi: "Máy chấm gặp lỗi. Con bấm lại, nếu vẫn lỗi thì báo thầy cô.",
     loi_ai: "Máy chấm gặp lỗi. Con bấm lại, nếu vẫn lỗi thì báo thầy cô.",
-    mat_bai: "Không tìm thấy bài này trong sổ của thầy cô. Con nộp bài mới nhé.",
-    khong_ro: "Máy không nghe ra câu tiếng Anh nào trong bài này. Con nghe lại, nói to và gần micro hơn rồi nộp bài mới."
+    mat_bai: "Không tìm thấy bài này trong sổ của thầy cô. Con báo thầy cô để được nộp lại nhé.",
+    khong_ro: "Máy không nghe ra câu tiếng Anh nào trong bài này. Con nghe lại, lần sau nói to và gần micro hơn nhé."
   };
   const LOI_MA = {
     sai_ma: "Mã này không đúng. Con xem lại từng chữ rồi nhập lại nhé.", khoa: "Mã này đang bị khóa. Con báo thầy cô nhé.",
@@ -463,8 +466,22 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   let maMay = nho.doc("nb_may"); if (!maMay) { maMay = kyMoi(); nho.ghi("nb_may", maMay); }
   const duocVao = () => !!giayPhep && Date.now() - giayPhep.at < NGOAI_TUYEN * 86400000;
   const loaiMay = () => { const u = navigator.userAgent; return (/iPhone|iPad/.exec(u) || /Android/.exec(u) || /Windows|Mac OS X|CrOS|Linux/.exec(u) || ["Máy khác"])[0].replace("Mac OS X", "Mac") + ", " + (/Zalo/i.test(u) ? "Zalo" : /Edg\//.test(u) ? "Edge" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "trình duyệt khác"); };
+  const homNay = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); // ngày theo giờ Việt Nam, giống máy chủ
+  let ngayHien = "";
+  function conLan() { // null: mã chủ, không giới hạn. Sang ngày mới thì có lại lượt, dù trang mở từ hôm qua
+    if (!giayPhep || typeof giayPhep.con !== "number") return null;
+    return giayPhep.ngayCon === homNay() ? giayPhep.con : MOI_NGAY;
+  }
+  function giuCon(con) { giayPhep.con = con; giayPhep.ngayCon = homNay(); nho.ghi("nb_phep", JSON.stringify(giayPhep)); hienPhep(); }
+  function hienLuot() {
+    const con = conLan(); ngayHien = homNay();
+    $("conLan").hidden = con === null;
+    $("conLan").innerHTML = con === 0 ? `<b>${LOI.het_lan}</b> Con vẫn nghe bài mẫu và ghi âm luyện tập được.` : `<b>Mỗi ngày con chỉ được nộp ${MOI_NGAY} lần.</b> Con nghe lại, chưa ưng thì xóa và ghi lại, ưng rồi hãy nộp.`;
+    if (dangNop) return;
+    $("nop").disabled = con === 0; $("nop").textContent = con === 0 ? "Hôm nay con đã nộp bài" : "Nộp bài";
+  }
   function giuPhep(r) {
-    giayPhep = { ma: r.ma, ten: r.ten || "", lop: r.lop || "", chu: r.chu || "", tieuDe: r.tieuDe || "", moiMay: !!r.moiMay, con: r.con, at: Date.now() };
+    giayPhep = { ma: r.ma, ten: r.ten || "", lop: r.lop || "", chu: r.chu || "", tieuDe: r.tieuDe || "", moiMay: !!r.moiMay, con: r.con, ngayCon: homNay(), at: Date.now() };
     nho.ghi("nb_phep", JSON.stringify(giayPhep)); hienPhep();
   }
   function hienPhep() {
@@ -474,8 +491,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     if (!p.ma) return;
     if (!p.moiMay || !$("ten").value) { $("ten").value = p.ten; $("lop").value = p.lop; }
     $("ten").readOnly = $("lop").readOnly = !p.moiMay; // tên và lớp theo sổ của thầy cô, học sinh không tự đổi
-    $("conLan").hidden = typeof p.con !== "number";
-    $("conLan").textContent = p.con === 0 ? LOI.het_lan : `Hôm nay con còn ${p.con} lần nộp.`;
+    hienLuot();
     hienChuDe();
   }
   function khoaLai(ma) { // mã bị khóa, hết hạn hay đã chuyển máy: bài đã ghi vẫn còn trong máy
@@ -676,7 +692,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       if (!b.daGui) { // máy chủ nhận xong bài mới tính là đã nộp
         const kq = await hoi("nop", { chuDe: b.chuDe, de: b.de, giayCham: b.giayCham, nghi: b.nghi, denCham: b.denCham, song: b.song, data: base64(b.tieng) }, 150);
         b.daGui = true;
-        if (typeof kq.con === "number" && giayPhep) { giayPhep.con = kq.con; nho.ghi("nb_phep", JSON.stringify(giayPhep)); hienPhep(); }
+        if (typeof kq.con === "number" && giayPhep) giuCon(kq.con);
         await kho.ghi(b); hien(b.ma);
       }
       if (!b.daNghe) { await hoi("nghe", {}, 180); b.daNghe = true; await kho.ghi(b); hien(b.ma); }
@@ -686,7 +702,8 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       if (LOI_MA[e.ma] && e.ma !== "mang") { await kho.ghi(b); return khoaLai(e.ma); }
       b.loi = LOI[e.ma] ? e.ma : "loi";
       if (e.ma === "het_luot" || e.ma === "chua_cai" || e.ma === "khoa_hong") b.henLai = Date.now() + Math.max(300, Math.min(e.cho || 900, 3600)) * 1000;
-      if (e.ma === "het_lan" && giayPhep) { giayPhep.con = 0; hienPhep(); }
+      if (e.ma === "het_lan" && giayPhep) giuCon(0);
+      if (e.ma === "khong_ro") await hoiLaiMa(); // máy chủ có thể đã trả lại lượt nộp
     }
     await kho.ghi(b); hien(b.ma);
     if (b.phieu) {
@@ -875,6 +892,19 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
 
   // ===================== NỘP BÀI =====================
   let dangNop = false;
+  function hoiNop(chuDe) { // mỗi ngày chỉ một lần nên hỏi lại cho chắc trước khi gửi
+    const h = $("hopNop"), ta = $("tinFile").textContent;
+    $("nopGi").textContent = `Chủ đề: ${chuDe}. ${$("taFile").textContent}${ta ? ". " + ta : "."}`;
+    if (!h.showModal) return Promise.resolve(confirm(`${$("nopGi").textContent} Mỗi ngày con chỉ được nộp ${MOI_NGAY} lần. Nộp luôn chứ?`));
+    return new Promise((xongHoi) => {
+      h.returnValue = "";
+      h.addEventListener("close", () => {
+        if (h.returnValue === "nghe") { $("daCo").scrollIntoView({ block: "center" }); $("ngheFile").play().catch(() => {}); }
+        xongHoi(h.returnValue === "nop");
+      }, { once: true });
+      h.showModal();
+    });
+  }
   async function nopBai() {
     if (dangNop) return;
     if (mayGhi) return loiO("loiNop", "Con bấm Dừng ghi âm trước rồi nộp nhé.");
@@ -886,11 +916,13 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     if (d.loi) return ($("chuDe").value === "khac" ? $("tenKhac") : $("chuDe")).focus();
     if (!bai) { loiO("loiNop", "Con ghi âm hoặc chọn file trước rồi nộp nhé."); return; }
     loiO("loiNop", "");
-    imMau(); dangNop = true; $("nop").disabled = true;
+    if (conLan() === 0) return hienLuot();
+    imMau();
+    if (conLan() !== null && !(await hoiNop(d.chuDe))) return;
+    dangNop = true; $("nop").disabled = true;
     try {
       if (bai.cho) { $("nop").textContent = "Đang chuẩn bị file..."; try { await bai.cho; } catch (e) { return; } await nghi(0); }
       $("nop").textContent = "Đang nộp...";
-      if (giayPhep.con === 0) return loiO("loiNop", LOI.het_lan);
       const b = {
         ma: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12), maHs: giayPhep.ma, luc: Date.now(),
         ten: t.ten, lop: l.lop, khoi: l.khoi, chuDe: d.chuDe, de: d.de.slice(0, 290),
@@ -900,7 +932,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       boFile();
       location.hash = "phieu=" + b.ma;
       chamBai(b);
-    } finally { dangNop = false; $("nop").disabled = false; $("nop").textContent = "Nộp bài"; }
+    } finally { dangNop = false; hienLuot(); }
   }
 
   // ===================== MÀN HÌNH PHIẾU =====================
@@ -922,7 +954,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       <canvas class="song" id="songPhieu" height="96" style="margin-top:14px"></canvas>
       <ol class="buoc">${buoc.map(([t, c]) => `<li class="${c}"><i></i>${t}</li>`).join("")}</ol>
       ${b.daGui ? `<p class="tin tot"><b>Đã nộp xong.</b> Thầy cô nhận được bài rồi, con đóng trang cũng được.</p>` : ""}
-      ${hong ? `<p class="tin xau">${esc(LOI[b.loi] || LOI.loi)}</p>
+      ${hong ? `<p class="tin xau">${esc(LOI[b.loi] || LOI.loi)}${b.loi !== "khong_ro" ? "" : conLan() === 0 ? " Hôm nay con hết lần nộp rồi, mai con nộp tiếp." : " <b>Con được nộp lại</b>, con ghi bài mới nhé."}</p>
         ${xong(b) ? `<button class="nut chinh to-het" type="button" data-di="nop" style="margin-top:14px">Về trang nộp bài</button>` : `<button class="nut chinh to-het" type="button" data-lai="${esc(ma)}" style="margin-top:14px">${b.daGui ? "Xem lại điểm" : "Gửi lại"}</button>`}`
       : dangCho.has(ma) ? `<p class="tin">Nhiều bạn đang nộp cùng lúc nên bài của con xếp hàng, tới lượt máy tự làm. Con cứ để trang mở.</p>`
       : b.daGui ? "" : `<p class="tin">Đang gửi bài, con giữ trang này mở nhé.</p>`}</div>`;
@@ -967,7 +999,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
         ${xet.length ? `<h2>Nhận xét từng phần</h2><dl class="xet">${xet.map(([t, v]) => `<dt>${t}</dt><dd>${vn(v)}</dd>`).join("")}</dl>` : ""}
         ${p.tips && p.tips.length ? `<h2>Lần sau con nhớ</h2><ul class="cham">${p.tips.map((t) => `<li>${vn(t)}</li>`).join("")}</ul>` : ""}
         ${p.practice && p.practice.length ? `<h2>Từ nên luyện thêm</h2><p class="nho">Bấm vào từ để nghe.</p><div class="tu">${p.practice.map((t) => `<button type="button" data-doc="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
-        <p class="nho" style="margin-top:22px">Điểm AI để con tham khảo và luyện tập.${giayPhep && typeof giayPhep.con === "number" ? (giayPhep.con ? ` Hôm nay con còn ${giayPhep.con} lần nộp.` : " Hôm nay con đã nộp đủ 2 lần.") : ""}</p>
+        <p class="nho" style="margin-top:22px">Điểm AI để con tham khảo và luyện tập.${conLan() === 0 ? " Hôm nay con đã nộp bài rồi, mai con nộp tiếp nhé." : ""}</p>
       </article>
       <div class="xuat">
         <button class="nut chinh" type="button" data-zalo="${esc(b.ma)}">${cham ? "Gửi vào Zalo" : "Chép ảnh để dán vào Zalo"}</button>
@@ -1164,6 +1196,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     else if (d.zalo) xuatAnh(d.zalo, true, n);
     else if (d.tai) xuatAnh(d.tai, false, n);
     else if (d.xoa) { if (confirm("Xóa phiếu này khỏi máy? Bản của thầy cô vẫn còn. Lần sau mở app, phiếu có thể hiện lại từ sổ của thầy cô.")) { await kho.xoa(d.xoa); veDs(); } }
+    else if (d.tra) n.closest("dialog").close(d.tra);
     else if ("dong" in d) n.closest("dialog").close();
   });
 
@@ -1195,7 +1228,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   $("taiLai").onclick = () => location.reload();
   addEventListener("beforeunload", (e) => { if (mayGhi) { e.preventDefault(); e.returnValue = ""; } });
   addEventListener("resize", () => { if (bai && bai.song) veSong($("songFile"), bai.song); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { chamTiep(); xemBanMoi(); } });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (giayPhep && ngayHien !== homNay()) hienLuot(); chamTiep(); xemBanMoi(); } });
   let lanXem = 0;
   async function xemBanMoi() { // điện thoại hay giữ trang cũ nhiều ngày
     if (Date.now() - lanXem < 600000) return;
