@@ -892,7 +892,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     return nhat;
   }
 
-  function veAnh(b) {
+  function veAnh(b, diemAnh = 15e6) {
     const W = 1080, LE = 60, CHU = '"Be Vietnam Pro", system-ui, sans-serif', TAY = '"Patrick Hand", "Be Vietnam Pro", cursive';
     const MUC_TIM = "#3f2a8c", DO = "#cf1f2e", XANH = "#13724a", NHAT = "#5d5879", DEN = "#221d3d";
     const p = b.phieu, a = p.answers[0], ctx = document.createElement("canvas").getContext("2d");
@@ -933,7 +933,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
 
     const COT = W - LE, phong = (n) => 0.75 + n * 0.35, caoDau = (n) => 240 * phong(n), { cot, cao } = chiaCot(cat, dongs, y, COT, caoDau);
     const z = phong(cot.length), tren = caoDau(cot.length) + 34, rong = cot.length * COT + LE, dai = tren + cao + 30;
-    const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), ty = Math.min(1, Math.sqrt(16e6 / (rong * dai))); // iPhone giới hạn cỡ ảnh
+    const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), ty = Math.min(2.5, Math.sqrt(diemAnh / (rong * dai))); // vẽ to hết cỡ iPhone cho phép (16 triệu điểm ảnh) để phóng to vẫn nét
     canvas.width = Math.floor(rong * ty); canvas.height = Math.floor(dai * ty);
     c.scale(ty, ty);
     c.fillStyle = "#fff"; c.fillRect(0, 0, rong, dai);
@@ -968,7 +968,11 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   async function fileAnh(b) {
     if (anhDaVe.has(b.ma)) return anhDaVe.get(b.ma);
     await Promise.all(["400 32px 'Be Vietnam Pro'", "700 32px 'Be Vietnam Pro'", "600 32px 'Be Vietnam Pro'", "32px 'Patrick Hand'"].map((f) => document.fonts.load(f, "Điểm bài nói 7,5 Lời phê"))).catch(() => {});
-    const blob = await new Promise((ok) => veAnh(b).toBlob(ok, "image/png"));
+    let blob = null;
+    for (const co of [15e6, 8e6, 3e6]) { // máy yếu không vẽ nổi ảnh to thì hạ cỡ
+      try { blob = await new Promise((ok) => veAnh(b, co).toBlob(ok, "image/png")); } catch (e) { console.log("Vẽ ảnh:", e); }
+      if (blob) break;
+    }
     if (!blob) throw new Error("toBlob");
     const ten = `Phiếu điểm - ${b.ten} - ${b.lop} - ${b.chuDe} - ${ngay(b.luc)}`.replace(/[\\/:*?"<>|\s]+/g, " ");
     const f = new File([blob], ten + ".png", { type: "image/png" });
