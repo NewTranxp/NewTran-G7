@@ -8,7 +8,7 @@ export async function nap() {
   const { FilesetResolver, FaceLandmarker } = await import(GOC + "vision_bundle.mjs");
   may = await FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(GOC + "wasm"), {
     baseOptions: { modelAssetPath: new URL("face_landmarker.task", import.meta.url).href, delegate: "CPU" },
-    runningMode: "IMAGE", numFaces: 2, minFaceDetectionConfidence: 0.4, outputFacialTransformationMatrixes: true, outputFaceBlendshapes: true
+    runningMode: "IMAGE", numFaces: 2, minFaceDetectionConfidence: 0.4, outputFacialTransformationMatrixes: true
   });
   return may;
 }
@@ -17,8 +17,7 @@ export function doMat(kq, canh) { // canh: cạnh vùng đang xem (điểm ảnh
   return (kq.faceLandmarks || []).map((m, i) => {
     const xa = (a, b) => Math.hypot(m[a].x - m[b].x, m[a].y - m[b].y) * canh, t = kq.facialTransformationMatrixes && kq.facialTransformationMatrixes[i];
     const d = t ? t.data : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], do_ = 180 / Math.PI, cao = Math.max(xa(234, 454) * 16 / 14, xa(10, 152));
-    const b = kq.faceBlendshapes && kq.faceBlendshapes[i], nhin = b ? b.categories.filter((c) => /^eyeLookDown/.test(c.categoryName)).reduce((s, c) => s + c.score / 2, 0) : 0;
-    return { nhin, x: m[1].x * canh, y: m[1].y * canh, cao, ngang: Math.atan2(d[8], d[10]) * do_, doc: Math.asin(Math.max(-1, Math.min(1, d[9]))) * do_ };
+    return { x: m[1].x * canh, y: m[1].y * canh, cao, ngang: Math.atan2(d[8], d[10]) * do_, doc: Math.asin(Math.max(-1, Math.min(1, d[9]))) * do_ };
   });
 }
 
@@ -50,8 +49,17 @@ export function taoMat() {
   };
 }
 
+// Góc so với camera, đo thật trên máy tính của thầy Tân 26/12/2026:
+// - nhìn màn hình tự nhiên, đọc từ trên xuống: dọc từ -9 tới +33, ngang tới 34. Vì vậy không so với tư thế lúc bấm nút: lúc đó con ngả đầu lên thì nhìn thẳng cũng thành cúi
+// - cúi đọc giấy trước mặt: dọc từ -14 tới -20. Nhìn sang cửa sổ bên cạnh: ngang từ 38
+// Độ "mắt nhìn xuống" của thư viện không dùng được: đọc màn hình bình thường đã lên tới 0,8
+export function laQuay(ngang, doc, goc) {
+  const g = goc || [0, 0], giua = Math.max(-12, Math.min(12, g[0]));
+  return Math.abs(ngang - giua) > 35 || doc < Math.min(-12, Math.max(-6, g[1]) - 9);
+}
 export function theoDoi(hinh, moiLan) { // xem khoảng 3 hình mỗi giây cho nhẹ máy
-  let dung = false, goc = null, dong = []; const mau = [], xem = taoMat();
+  let dung = false, goc = null, dong = []; const gan = [], giuaBa = (i) => gan.map((g) => g[i]).sort((a, b) => a - b)[1]; // lấy số giữa của ba lần đo cho đỡ giật
+  const mau = [], xem = taoMat();
   (async () => {
     while (!dung) {
       const t0 = performance.now();
@@ -61,9 +69,9 @@ export function theoDoi(hinh, moiLan) { // xem khoảng 3 hình mỗi giây cho 
           if (m.so > 1) dong.push(Date.now());
           dong = dong.filter((t) => Date.now() - t < 5000);
           if (m.so) m.so = dong.length > 1 ? 2 : 1; // thấy ít nhất hai lần trong 5 giây mới tính là có thêm người
-          if (m.so) { mau.push([m.ngang, m.doc, m.nhin]); if (mau.length > 6) mau.shift(); }
-          // So với lúc con sẵn sàng nói. Đo thật: ngồi thẳng dao động chừng 5 độ, cúi đọc giấy lệch 15-20 độ, mắt nhìn xuống thì ngưỡng cúi thấp hơn
-          if (m.so && goc) { const cui = goc[1] - m.doc, mat = m.nhin - goc[2]; m.quay = Math.abs(m.ngang - goc[0]) > 24 || cui > 10 || mat > 0.45 || (cui > 5 && mat > 0.25); }
+          if (m.so) { mau.push([m.ngang, m.doc]); if (mau.length > 6) mau.shift(); }
+          if (m.so) { gan.push([m.ngang, m.doc]); if (gan.length > 3) gan.shift(); } else gan.length = 0;
+          m.quay = m.so > 0 && gan.length === 3 && laQuay(giuaBa(0), giuaBa(1), goc);
           moiLan(m);
         } catch (e) { console.log("Giám sát:", e); }
       }
@@ -71,7 +79,7 @@ export function theoDoi(hinh, moiLan) { // xem khoảng 3 hình mỗi giây cho 
     }
   })();
   return {
-    chot() { const giua = (i) => mau.map((m) => m[i]).sort((a, b) => a - b)[mau.length >> 1] || 0; const moi = [giua(0), giua(1), giua(2)]; if (!goc || goc[1] - moi[1] < 7) goc = moi; }, // đang cúi sẵn thì giữ mốc cũ
+    chot() { const giua = (i) => mau.map((m) => m[i]).sort((a, b) => a - b)[mau.length >> 1] || 0; goc = [giua(0), giua(1)]; },
     dung() { dung = true; }
   };
 }

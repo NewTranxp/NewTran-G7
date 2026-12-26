@@ -79,6 +79,7 @@
       fetch(GOC + "chung/tieng/" + k + ".mp3").then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => new Promise((ok, loi) => ac.decodeAudioData(b, ok, loi))).then((b) => { tieng[k] = b; }).catch((e) => { console.log("Lời nhắc:", k, e); delete tieng[k]; });
     });
   }
+  const coTieng = () => !!(ac && tieng.quay && tieng.ve);
   function noi(k) {
     if (dangNoi) return;
     if (navigator.vibrate) try { navigator.vibrate(180); } catch (e) {}
@@ -99,23 +100,24 @@
 
   function taoSo(dai) {
     const tu = Date.now(), dang = {}, ds = [], gio = () => (Date.now() - tu) / 1000;
-    let lanKeu = 0, saiTu = 0, henKeu = 0, ten = "", chuRoi = "", henChu = 0;
+    let lanKeu = 0, saiTu = 0, daGoi = false, henKeu = 0, ten = "", chuRoi = "", henChu = 0;
     const dong = (k, t) => { if (k in dang) { if (t - dang[k] >= LAU[k]) ds.push([dang[k], k, t - dang[k]]); delete dang[k]; } };
     const ghi = (k, co) => { const t = gio(); if (!co) dong(k, t); else if (!(k in dang)) dang[k] = t; };
-    const xet = () => {
+    const xet = () => { // trang vẫn hiện mà con bấm sang cửa sổ khác thì chỉ nhắc một lần, vì có khi con vẫn đang nhìn đúng trang này
       const co = document.hidden || !document.hasFocus(), cu = dang.roi;
       if (co === (cu !== undefined)) return;
-      ghi("roi", co); clearInterval(henKeu);
-      if (co) { ten = ten || document.title; document.title = "Quay lại bài nói ngay con nhé"; henKeu = setInterval(() => { if (Date.now() - lanKeu > 5500) { lanKeu = Date.now(); noi("roi"); } }, 1000); return; }
+      ghi("roi", co); clearInterval(henKeu); if (co) daGoi = false;
+      if (co) { ten = ten || document.title; document.title = "Quay lại bài nói ngay con nhé"; henKeu = setInterval(() => { if (!document.hidden && daGoi) return; if (Date.now() - lanKeu > 5500) { lanKeu = Date.now(); daGoi = true; noi("roi"); } }, 1000); return; }
       document.title = ten || document.title; ten = "";
       const giay = gio() - cu;
       if (giay < LAU.roi) return;
       chuRoi = `Con vừa rời trang ${Math.round(giay)} giây. Đang nói thì con đừng rời trang nhé`;
-      dung(); if (dangNoi) dangNoi.het(true); lanKeu = Date.now(); noi("ve"); hien("", true); clearTimeout(henChu); henChu = setTimeout(() => { chuRoi = ""; hien("", false); }, 6000);
+      dung(); if (!daGoi) { lanKeu = Date.now(); noi("ve"); } hien("", true); // lúc ở tab khác đã nghe nhắc rồi thì thôi
+      clearTimeout(henChu); henChu = setTimeout(() => { chuRoi = ""; hien("", false); }, 6000);
     };
-    function hien(sai, lau) { // sai: lời nhắc, lau: đã sai lâu, cần nhắc to
-      const chu = chuRoi || sai, to = lau || !!chuRoi;
-      if (to || !o.nhac.classList.contains("cho")) nhacTo(to ? chu : ""); o.cam.className = chu ? "sai" : "dung"; o.camChu.textContent = chu ? "Nhìn về phía máy" : "Đang nói";
+    function hien(sai, lau) { // có giọng nói rồi thì không hiện chữ nhắc, chỉ đổi màu khung. Giọng chưa tải được mới hiện chữ
+      const chu = chuRoi || sai, to = (lau || !!chuRoi) && !coTieng();
+      if (to || !o.nhac.classList.contains("cho")) nhacTo(to ? chu : ""); o.cam.className = chu ? "sai" : "dung"; o.camChu.textContent = "Đang nói";
     }
     const nhin = setInterval(() => ghi("chia", chiaMan()), 700);
     document.addEventListener("visibilitychange", xet); addEventListener("blur", xet); addEventListener("focus", xet);
@@ -124,7 +126,7 @@
         ghi("quay", !!m.quay); ghi("vang", !m.so); ghi("dong", m.so > 1);
         const sai = chiaMan() ? "Con mở app hết màn hình nhé" : !m.so ? "Camera chưa thấy mặt con" : m.so > 1 ? "Trong khung có thêm mặt người khác" : m.quay ? "Con ngẩng lên, nhìn về phía máy nhé" : "";
         if (!sai) saiTu = 0; else if (!saiTu) saiTu = Date.now();
-        const lau = !!sai && Date.now() - saiTu > 1400;
+        const lau = !!sai && Date.now() - saiTu > 1600;
         if (lau && Date.now() - lanKeu > 6500) { lanKeu = Date.now(); noi(chiaMan() ? "chia" : !m.so ? "vang" : m.so > 1 ? "dong" : "quay"); }
         hien(sai, lau);
       },
@@ -212,5 +214,5 @@
     }
   }
   addEventListener("pagehide", tatCamera);
-  window.NTGiam = { MUC, moLoa, noi, imNoi, truoc, batDau, tong, gan, tat: tatCamera };
+  window.NTGiam = { MUC, moLoa, noi, imNoi, coTieng, truoc, batDau, tong, gan, tat: tatCamera };
 })();
