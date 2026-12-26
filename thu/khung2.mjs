@@ -13,6 +13,7 @@ export async function mo(m,opt={}){
     if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.startsWith('/npm/@mediapipe/')){ if(m.chanCam) return r.abort(); const f='/home/claude/w/mediapipe/'+u.pathname.split('@0.10.21/')[1]; return r.fulfill({contentType:loai[path.extname(f)]||'application/octet-stream',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(f)}); }
     if(u.hostname==='cdn.jsdelivr.net'){ m.cdn=(m.cdn||[]); m.cdn.push(u.pathname); return r.fulfill({contentType:'audio/mpeg',headers:{'accept-ranges':'bytes'},body:fs.readFileSync('/home/claude/w/tieng/goc.mp3')}); }
     return r.abort(); });
+  if(process.env.TUQUY) await ctx.addInitScript(()=>setInterval(()=>{ const n=document.querySelector('#ntQuy:not([hidden]) button'); if(n) n.click(); },50)); // các phép thử khác thì tự bấm Con đã hiểu
   const p=await ctx.newPage(); const loi=[]; p.on('pageerror',e=>loi.push('PAGEERROR '+e.message)); p.on('console',c=>{if(c.type()==='error')loi.push(c.text());}); if(!opt.giuHoi) p.on('dialog',d=>d.accept());
   await p.goto(opt.url||GOC); await p.waitForTimeout(250); return {ctx,p,loi};
 }
