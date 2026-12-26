@@ -331,7 +331,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   // © New Tran. Giữ mọi quyền. Trang chỉ chạy khi có mã trong sổ của New Tran.
   // Máy chủ là một Google Script riêng (mã nguồn: may-chu/Code.gs ở kho gốc). Không chung lượt chấm với các app lớp 6, 7, 8, 9
   const MAY_CHU = "https://script.google.com/macros/s/AKfycbySnoC3sNtlu4BoQHiwGpzv181subtEGcooyWg19rtq4j85_RyyPmVcowsVhwPNNlvT/exec";
-  const PHIEN_BAN = "3";        // đổi cùng lúc với file phien-ban.txt thì máy học sinh được nhắc tải lại
+  const PHIEN_BAN = "4";        // đổi cùng lúc với file phien-ban.txt thì máy học sinh được nhắc tải lại
   const CHU_CHAY = "★ Mr. Tân Trần Ngọc – Xuân Phú lower secondary school ★";
   const NGOAI_TUYEN = 7;        // mất mạng vẫn vào được mấy ngày kể từ lần hỏi sổ mã gần nhất
   const RATE = 16000;
@@ -513,7 +513,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   function hienGiam() {
     const m = mucGiam();
     $("tha").hidden = m >= 1;
-    $("tinGiam").innerHTML = m === 2 ? "<b>Bài này nói thuộc lòng, có camera.</b> Con dựng máy ngang tầm mặt, đứng xa từ 1 mét, nhìn về phía máy. Con rời trang, quay đi hay cúi xuống lâu thì app kêu bíp nhắc con và ghi chú cho thầy cô. Camera chỉ để app biết con đứng xa hay gần, có quay đi không. Hình không được lưu, không gửi đi đâu." : `${m === 1 ? "<b>Con ghi âm ngay trong app.</b> " : ""}Lúc nói con đừng nhìn bài và đừng rời trang này, app sẽ báo cho thầy cô.`;
+    $("tinGiam").innerHTML = m === 2 ? "<b>Bài này nói thuộc lòng, có camera.</b> Con để máy ngang tầm mặt, ngồi gần cho máy nghe rõ, nhìn về phía máy khi nói. Con rời trang, quay đi hay cúi xuống lâu thì app kêu bíp nhắc con và ghi chú cho thầy cô. Camera chỉ để app biết con có nhìn về phía máy không. Hình không được lưu, không gửi đi đâu." : `${m === 1 ? "<b>Con ghi âm ngay trong app.</b> " : ""}Lúc nói con đừng nhìn bài và đừng rời trang này, app sẽ báo cho thầy cô.`;
   }
   function khoaLai(ma) { // mã bị khóa, hết hạn hay đã chuyển máy: bài đã ghi vẫn còn trong máy
     if (giayPhep) $("ma").value = giayPhep.ma;
@@ -880,7 +880,12 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
 
   // ===================== CHỐNG NHÌN BÀI =====================
   // Chỉ đếm giây và mốc thời gian để thầy cô xem lại, không kết luận con gian lận
-  const LAU = { roi: 1.2, gan: 1.2, quay: 1.5, vang: 1.5, dong: 1 };
+  const LAU = { roi: 1.2, chia: 2, quay: 1.5, vang: 1.5, dong: 1 };
+  // Chia đôi màn hình để đọc cửa sổ bên cạnh: cửa sổ app nhỏ hơn hẳn màn hình
+  function chiaMan() {
+    const a = [outerWidth, outerHeight].sort((x, y) => x - y), b = [screen.availWidth, screen.availHeight].sort((x, y) => x - y), it = matchMedia("(pointer: coarse)").matches ? 0.68 : 0.8;
+    return a[0] > 0 && b[0] > 0 && (a[0] < b[0] * it || a[1] < b[1] * it);
+  }
   function taoSo(muc, khiRoi) {
     const tu = Date.now(), dang = {}, ds = [], gio = () => (Date.now() - tu) / 1000;
     const dong = (loai, t) => { if (loai in dang) { if (t - dang[loai] >= LAU[loai]) ds.push([dang[loai], loai, t - dang[loai]]); delete dang[loai]; } };
@@ -891,16 +896,18 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     };
     function ghi(loai, co) { const t = gio(); if (!co) dong(loai, t); else if (!(loai in dang)) dang[loai] = t; }
     document.addEventListener("visibilitychange", xet); addEventListener("blur", xet); addEventListener("focus", xet);
+    const nhin = setInterval(() => ghi("chia", chiaMan()), 700);
     return { ghi, xong(them) {
+      clearInterval(nhin);
       document.removeEventListener("visibilitychange", xet); removeEventListener("blur", xet); removeEventListener("focus", xet);
       const t = gio(); Object.keys(dang).forEach((k) => dong(k, t));
-      const giu = ds.filter((d) => d[1] === "roi" || d[0] < t - 8).sort((a, b) => a[0] - b[0]), tong = (k) => Math.round(giu.filter((d) => d[1] === k).reduce((s, d) => s + d[2], 0)); // 8 giây cuối con lại gần để bấm dừng
-      return { muc, nguon: "app", giay: Math.round(t), roi: giu.filter((d) => d[1] === "roi").length, roiGiay: tong("roi"), gan: tong("gan"), quay: tong("quay"), vang: tong("vang"), dong: tong("dong"), moc: giu.slice(0, 20).map((d) => [Math.round(d[0]), d[1], Math.round(d[2])]), ...them };
+      const giu = ds.filter((d) => d[1] === "roi" || d[0] < t - 3).sort((a, b) => a[0] - b[0]), tong = (k) => Math.round(giu.filter((d) => d[1] === k).reduce((s, d) => s + d[2], 0)); // vài giây cuối con nhìn xuống bấm dừng
+      return { muc, nguon: "app", giay: Math.round(t), roi: giu.filter((d) => d[1] === "roi").length, roiGiay: tong("roi"), chia: tong("chia"), quay: tong("quay"), vang: tong("vang"), dong: tong("dong"), moc: giu.slice(0, 20).map((d) => [Math.round(d[0]), d[1], Math.round(d[2])]), ...them };
     } };
   }
   function chuGiam(g) { // cùng mức với luuY_ ở máy chủ
     if (!g || g.nguon !== "app") return "";
-    return [g.roi && `con rời trang ${g.roi} lần, ${g.roiGiay} giây`, g.muc === 2 && !g.cam && "con không dùng camera", g.gan >= 5 && `con đứng gần máy ${g.gan} giây`, g.quay >= 8 && `con quay đi hoặc cúi xuống ${g.quay} giây`, g.vang >= 8 && `camera không thấy mặt con ${g.vang} giây`, g.dong >= 3 && `có thêm người trong khung hình ${g.dong} giây`].filter(Boolean).join(", ");
+    return [g.roi && `con rời trang ${g.roi} lần, ${g.roiGiay} giây`, g.muc === 2 && !g.cam && "con không dùng camera", g.chia >= 3 && `con không mở app hết màn hình ${g.chia} giây`, g.quay >= 8 && `con quay đi hoặc cúi xuống ${g.quay} giây`, g.vang >= 8 && `camera không thấy mặt con ${g.vang} giây`, g.dong >= 3 && `có thêm người trong khung hình ${g.dong} giây`].filter(Boolean).join(", ");
   }
   // Nhắc ngay lúc đang nói. Chỉ kêu bíp nhẹ, không đọc lời nhắc vì tiếng đọc sẽ lọt vào bài nói và làm sai điểm
   function taoNhac(ac, hienChu) {
@@ -910,7 +917,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       [[660, 0], [500, 0.2]].forEach(([tan, sau]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + sau; o.frequency.value = tan; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.2); });
     };
     return {
-      sai(co) { // đứng gần, quay đi, cúi xuống, không thấy mặt: quá 2,5 giây thì nhắc, còn sai thì 5 giây nhắc lại
+      sai(co) { // quay đi, cúi xuống, không thấy mặt: quá 2,5 giây thì nhắc, còn sai thì 5 giây nhắc lại
         if (!co) { saiTu = 0; return false; }
         if (!saiTu) saiTu = Date.now();
         const lau = Date.now() - saiTu > 2500;
@@ -930,7 +937,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   }
   const AM = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
   function camTin(chu, mau) { if ($("camTin").textContent !== chu) $("camTin").textContent = chu; $("camKhung").className = mau || ""; }
-  // Mở camera, đợi con đứng đủ xa rồi đếm 3-2-1. Trả về null nếu con bấm Thôi
+  // Mở camera, đợi thấy mặt con rồi đếm 3-2-1. Trả về null nếu con bấm Thôi
   function moCam() {
     const h = $("hopCam"), v = $("camHinh");
     ["camXong", "camGio", "camThu", "camBo"].forEach((i) => { $(i).hidden = true; }); $("camThoi").hidden = false; $("camLoi").textContent = ""; $("camDem").textContent = "";
@@ -956,17 +963,16 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
         catch (e) { console.log("Giám sát:", e); if (!het) hong("Chưa tải được phần camera", "máy hoặc mạng yếu, chưa tải được phần camera"); return; }
         if (het) return;
         let duTu = 0, dem = 0, so = null, nhac = null, chuRoi = "";
-        choLau = setTimeout(() => { if (!het && !so) { lyDo = "không đứng đủ xa hoặc camera không nhận ra mặt"; $("camBo").hidden = false; $("camLoi").textContent = "Phòng quá hẹp hoặc camera không nhận ra con thì con ghi âm không camera, app sẽ ghi chú cho thầy cô biết."; } }, 45000);
+        choLau = setTimeout(() => { if (!het && !so) { lyDo = "camera không nhận ra mặt"; $("camBo").hidden = false; $("camLoi").textContent = "Con ra chỗ sáng hơn thử xem. Camera vẫn không nhận ra thì con ghi âm không camera, app sẽ ghi chú cho thầy cô biết."; } }, 20000);
         mat = gs.theoDoi(v, (m) => {
-          const gan = m.so > 0 && m.cach < (so ? gs.QUA_GAN : gs.DU_XA), met = m.so ? (m.cach / 100).toFixed(1).replace(".", ",") : "";
-          if (so) { so.ghi("gan", gan); so.ghi("vang", !m.so); so.ghi("dong", m.so > 1); so.ghi("quay", !gan && m.quay); }
-          const sai = !m.so ? "Chưa thấy mặt con" : m.so > 1 ? "Trong khung có thêm mặt người khác" : gan ? `Con lùi ra xa thêm, đang cách ${met} mét` : m.quay ? "Con ngẩng lên, nhìn về phía máy nhé" : "";
+          if (so) { so.ghi("vang", !m.so); so.ghi("dong", m.so > 1); so.ghi("quay", m.quay); }
+          const sai = chiaMan() ? "Con mở app hết màn hình nhé" : !m.so ? "Chưa thấy mặt con" : m.so > 1 ? "Trong khung có thêm mặt người khác" : m.quay ? "Con ngẩng lên, nhìn về phía máy nhé" : "";
           h.classList.toggle("bao", !!(nhac && (nhac.sai(!!sai) || chuRoi)));
-          camTin(chuRoi || sai || (so ? "Con nói đi" : dem ? "Chuẩn bị" : "Tốt rồi, con đứng yên"), sai || chuRoi ? "sai" : "dung");
+          camTin(chuRoi || sai || (so ? "Con nói đi" : dem ? "Chuẩn bị" : "Tốt rồi, con nhìn về phía máy"), sai || chuRoi ? "sai" : "dung");
           if (so) return;
           if (sai) { duTu = 0; if (dem) { clearInterval(hen); dem = 0; $("camDem").textContent = ""; } return; }
           if (!duTu) duTu = Date.now();
-          if (!dem && Date.now() - duTu > 1500) {
+          if (!dem && Date.now() - duTu > 900) {
             dem = 3; $("camDem").textContent = "3";
             hen = setInterval(() => {
               if (--dem > 0) { $("camDem").textContent = dem; return; }
@@ -1011,7 +1017,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       nhanFile(f);
     };
     const nhac = taoNhac(ac, (chu) => { if (cam && cam.baoRoi) cam.baoRoi(chu); else $("nhacGhi").textContent = chu; });
-    const soGiam = taoSo(muc, nhac.roi), sang = navigator.wakeLock ? navigator.wakeLock.request("screen").catch(() => null) : null; // con đứng xa, màn hình không được tắt
+    const soGiam = taoSo(muc, nhac.roi), sang = navigator.wakeLock ? navigator.wakeLock.request("screen").catch(() => null) : null; // đang nói thì màn hình không được tắt
     $("mau").hidden = true; // đang nói thì cất lời bài mẫu
     if (cam && cam.vaoSo) cam.vaoSo(soGiam, nhac);
     const tu = Date.now(), song = new Array(80).fill(0);
