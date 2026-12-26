@@ -52,6 +52,8 @@ th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--ke); vertical-a
 dialog { border: 0; padding: 0; border-radius: 6px; width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--chu); } dialog::backdrop { background: rgba(34, 29, 61, .6); }
 .hop { padding: 20px 18px; } .hop h2 { color: var(--muc); font-size: 19px; } .hop h3 { margin-top: 16px; font-size: 16px; } .hop s { color: var(--do); } .hop b.d { color: var(--dung); } .hop li { margin: 5px 0 0 20px; }
 audio { width: 100%; margin-top: 10px; } a { color: var(--muc); }
+.muc-giam { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px 14px; border: 1.5px solid var(--ke); border-radius: 6px; cursor: pointer; } .muc-giam:has(:checked) { border-color: var(--muc); background: #f5f4fd; } .muc-giam input { margin-top: 5px; flex: none; } .muc-giam b { display: block; }
+.luu-y { display: block; max-width: 34ch; font-size: 14px; color: #8e1420; } .luu-y.nhe { color: var(--chu-nhat); }
 footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0 16px 28px; }
 </style>
 </head>
@@ -102,6 +104,12 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
     <label class="o">Gửi cho lớp (để trống là mọi lớp của thầy cô)<input id="uLop" maxlength="200" placeholder="7A, 7B"></label>
     <p class="tin" id="tinMau" role="status"></p><div class="hang"><button class="nut chinh" type="button" id="uGui">Gửi cho học sinh</button><button class="nut" type="button" id="uThoi" hidden>Thôi sửa</button></div></div>
     <div class="to"><h2>Bài mẫu đã gửi</h2><div id="dsMau"></div></div>
+    <div class="to"><h2>Chống nhìn bài khi nói</h2><p>App chỉ ghi chú để thầy cô xem lại, không tự trừ điểm và không kết luận học sinh gian lận.</p>
+      <div id="chonGiam"><label class="muc-giam"><input type="radio" name="giam" value="0"><span><b>Nhẹ</b>Nhắc và ghi lại lúc học sinh rời sang tab hoặc app khác khi đang nói. Lời bài mẫu tự ẩn. Vẫn nhận file có sẵn, có ghi chú riêng.</span></label>
+      <label class="muc-giam"><input type="radio" name="giam" value="1"><span><b>Vừa</b>Như mức Nhẹ, nhưng chỉ nhận bài ghi âm ngay trong app.</span></label>
+      <label class="muc-giam"><input type="radio" name="giam" value="2"><span><b>Chặt, có camera</b>Như mức Vừa. Học sinh phải đứng xa khoảng 1 mét trở lên mới bắt đầu ghi. Đứng gần, quay đi hoặc cúi xuống lâu, không thấy mặt, có thêm người thì app kêu bíp, hiện chữ lớn nhắc con ngay lúc đang nói và ghi chú cho thầy cô. Hình chỉ xem ngay trên máy học sinh, không lưu, không gửi đi.</span></label></div>
+      <p class="nho" style="margin-top:10px">Trước khi bật mức Chặt, thầy cô báo cho phụ huynh biết app có dùng camera. Khoảng cách là ước lượng, lệch chừng 20%. App không biết được học sinh chỉ liếc mắt hay đọc giấy dán cạnh camera.</p>
+      <div class="hang"><button class="nut chinh" type="button" id="luuGiam">Lưu mức này</button></div><p class="tin" id="tinMuc" role="status"></p></div>
     <div class="to"><h2>Chữ hiện cho học sinh</h2><label class="o">Tên mục bài mẫu<input id="tenMuc" maxlength="60"></label><label class="o">Dòng chữ chạy ở đầu trang và cuối ảnh phiếu điểm<input id="chuChay" maxlength="160"></label><div class="hang"><button class="nut" type="button" id="luuChu">Lưu</button></div><p class="tin" id="tinChu" role="status"></p></div></section>
 
   <section id="t-khoa" hidden><div class="to"><h2>Khóa AI</h2><p>App xoay vòng: dùng khóa ở trên trước, hết lượt miễn phí thì sang model kế, rồi sang khóa kế. Mọi khóa đều hết thì bài xếp hàng, có lượt lại máy tự chấm. Khóa chỉ cất ở máy chủ, trang này chỉ hiện 4 ký tự cuối.</p>
@@ -205,6 +213,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
     document.querySelector('[data-tab="khoa"]').hidden = !tq.ganKhoa; document.querySelector('[data-tab="hd"]').hidden = !tq.doiHd;
     if (document.activeElement !== $("chuChay")) $("chuChay").value = tq.chu;
     if (document.activeElement !== $("tenMuc")) $("tenMuc").value = tq.tieuDe;
+    document.querySelectorAll("[name=giam]").forEach((r) => { r.checked = Number(r.value) === (tq.giam || 0); });
     if (chu) {
       const o = tq.gv.map((g) => `<option value="${esc(g.ma)}">${esc(g.ten)}</option>`).join("");
       ["dGv", "hGv"].forEach((i) => { const cu = $(i).value; $(i).innerHTML = o; if (cu) $(i).value = cu; });
@@ -223,7 +232,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
   function veDiem() {
     const ds = loc(), co = ds.filter((b) => b.diem != null);
     $("tomTat").textContent = ds.length ? `${ds.length} bài, ${co.length} bài đã có điểm${co.length ? `, trung bình ${so(Math.round(co.reduce((t, b) => t + b.diem, 0) / co.length * 10) / 10)}` : ""}` : "";
-    $("bangDiem").innerHTML = ds.length ? `<tr><th>Thời gian</th><th>Họ tên</th><th>Lớp</th><th>Chủ đề</th><th>Điểm</th><th></th></tr>` + ds.slice(0, 300).map((b) => `<tr><td class="nho">${ngay(b.luc)}</td><td>${esc(b.ten)}</td><td>${esc(b.lop)}</td><td>${esc(b.chuDe)}</td><td class="so">${b.diem == null ? `<span class="nhan${b.trangThai === "Chờ chấm" ? "" : " xau"}">${esc(b.trangThai)}</span>` : so(b.diem)}</td><td><button class="nut nhe" type="button" data-bai="${esc(b.ma)}">Nghe và xem phiếu</button></td></tr>`).join("") : `<tr><td>Chưa có bài nào.</td></tr>`;
+    $("bangDiem").innerHTML = ds.length ? `<tr><th>Thời gian</th><th>Họ tên</th><th>Lớp</th><th>Chủ đề</th><th>Điểm</th><th>Lưu ý khi nói</th><th></th></tr>` + ds.slice(0, 300).map((b) => `<tr><td class="nho">${ngay(b.luc)}</td><td>${esc(b.ten)}</td><td>${esc(b.lop)}</td><td>${esc(b.chuDe)}</td><td class="so">${b.diem == null ? `<span class="nhan${b.trangThai === "Chờ chấm" ? "" : " xau"}">${esc(b.trangThai)}</span>` : so(b.diem)}</td><td>${b.luuY ? `<span class="luu-y${b.luuY.startsWith("File gửi sẵn") ? " nhe" : ""}">${esc(b.luuY)}</span>` : ""}</td><td><button class="nut nhe" type="button" data-bai="${esc(b.ma)}">Nghe và xem phiếu</button></td></tr>`).join("") : `<tr><td>Chưa có bài nào.</td></tr>`;
   }
   ["dLop", "dCd"].forEach((i) => $(i).addEventListener("change", veDiem));
   $("dGv").addEventListener("change", () => { $("hGv").value = $("dGv").value; lam(null, "tinDiem", docBai); });
@@ -241,7 +250,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
     await xuatExcel([
       { ten: "Bảng điểm", rong: [6, 28, 8, 12, ...chuDe.map(() => 18), 12], cot: ["STT", "Họ và tên", "Lớp", "Số bài nộp", ...chuDe.map((c) => c + " (cao nhất)"), "Trung bình"],
         hang: thuTu.map((n, i) => { const d = chuDe.map((c) => cao(n, c)), co = d.filter((v) => v != null); return [i + 1, n.ten, n.lop, n.bai.length, ...d, co.length ? tron(co.reduce((a, b) => a + b, 0) / co.length) : null]; }) },
-      { ten: "Chi tiết từng bài", rong: [18, 28, 8, 26, 8, 10, 10, 10, 10, 10, 14, 70], cot: ["Thời gian nộp", "Họ và tên", "Lớp", "Chủ đề", "Điểm", ...MUC.map((m) => m[1]), "Trạng thái", "Lời phê"], hang: ds.map((b) => [ngay(b.luc), b.ten, b.lop, b.chuDe, b.diem, ...b.muc, b.trangThai, b.phe]) }
+      { ten: "Chi tiết từng bài", rong: [18, 28, 8, 26, 8, 10, 10, 10, 10, 10, 14, 40, 70], cot: ["Thời gian nộp", "Họ và tên", "Lớp", "Chủ đề", "Điểm", ...MUC.map((m) => m[1]), "Trạng thái", "Lưu ý khi nói", "Lời phê"], hang: ds.map((b) => [ngay(b.luc), b.ten, b.lop, b.chuDe, b.diem, ...b.muc, b.trangThai, b.luuY, b.phe]) }
     ], ["Bảng điểm nói", lop && "lớp " + lop, cd, new Date().toLocaleDateString("vi-VN").replace(/\//g, "-")].filter(Boolean).join(" - "));
     bao("tinDiem", "Đã tải bảng điểm. Điểm AI để tham khảo, thầy cô xem lại trước khi lấy làm điểm chính thức.", "tot");
   });
@@ -251,6 +260,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
     try {
       const b = (await goi("qt_phieu", { maBai })).bai, p = b.phieu, a = p && p.answers[0];
       $("trongHop").innerHTML = `<h2>${esc(b.ten)}, lớp ${esc(b.lop)}</h2><p class="nho">${ngay(b.luc)}, ${esc(b.chuDe)}</p><div id="oNgheBai"><div class="hang"><button class="nut" type="button" id="ngheBai">Nghe bài nói</button></div></div>` +
+        (b.luuY ? `<div class="tin${b.luuY.startsWith("File gửi sẵn") ? "" : " xau"}"><b>Lưu ý khi nói:</b> ${esc(b.luuY)}.${b.moc.length ? `<br>${b.moc.map(([t, k, g]) => `Phút ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")} ${({ roi: "rời trang", gan: "đứng gần", quay: "quay đi hoặc cúi xuống", vang: "không thấy mặt", dong: "có thêm người" })[k] || ""} ${g} giây`).join(", ")}.` : ""}</div>` : "") +
         (p ? `<h3>Điểm ${so(p.total)}/10</h3><p>${MUC.filter(([k]) => k in p.scores).map(([k, t]) => `${t} ${so(p.scores[k])}`).join(", ")}</p><p style="margin-top:6px">${esc(p.summary)}</p><h3>Lời máy nghe được</h3><p>${esc(a.said)}</p>${a.errors.length ? `<h3>Lỗi</h3><ul>${a.errors.map((e) => `<li><s>${esc(e.wrong)}</s> sửa thành <b class="d">${esc(e.right)}</b>. ${esc(e.why)}</li>`).join("")}</ul>` : ""}<p class="nho" style="margin-top:14px">Chấm theo bản hướng dẫn: ${esc(p.huongDan)}. Máy chấm: ${esc((tq.hang.find((h) => h.hang === p.boi) || {}).ten || p.boi)}.</p>` : "<p style='margin-top:14px'>Bài này chưa có điểm.</p>") + dong;
       $("ngheBai").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Đang tải bản ghi âm"; try { const s = atob((await goi("qt_tieng", { maBai }, 120)).data); $("oNgheBai").innerHTML = `<audio controls autoplay src="${URL.createObjectURL(new Blob([Uint8Array.from(s, (c) => c.charCodeAt(0))], { type: "audio/mpeg" }))}"></audio>`; } catch (x) { e.target.disabled = false; e.target.textContent = "Chưa tải được, bấm lại"; } };
     } catch (e) { $("trongHop").innerHTML = `<p>${esc(e.message)}</p>` + dong; }
@@ -349,6 +359,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
     mau = (await goi("qt_luu_mau", { id: suaMau, chuDe: $("uCd").value, de: $("uDe").value.replace(/\s+/g, " ").trim(), loi: $("uLoi").value, lop, han: $("uHan").value, boTieng: boMau, ...(tepMau ? { data: b64(tepMau.bytes), dai: tepMau.dai } : {}) }, 180)).ds;
     veMau(); moMau(null); bao("tinMau", "Đã gửi. Học sinh mở app là thấy bài này đứng đầu danh sách chủ đề.", "tot");
   });
+  $("luuGiam").onclick = (e) => lam(e.target, "tinMuc", async () => { const d = await goi("gv_chu", { giam: Number(document.querySelector("[name=giam]:checked").value) }); tq.giam = d.giam; bao("tinMuc", "Đã lưu. Học sinh mở lại trang là áp dụng.", "tot"); });
   $("luuChu").onclick = (e) => lam(e.target, "tinChu", async () => { const d = await goi("gv_chu", { chu: $("chuChay").value, tieuDe: $("tenMuc").value }); tq.chu = d.chu; tq.tieuDe = d.tieuDe; $("tenMuc").value = d.tieuDe; bao("tinChu", "Đã lưu. Học sinh mở lại trang là thấy chữ mới.", "tot"); });
 
   // ===================== KHÓA AI =====================
