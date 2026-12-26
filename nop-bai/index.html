@@ -280,7 +280,8 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
 <script>
 "use strict";
 (() => {
-  // Dùng chung máy chấm và hộp nhận bài với các app luyện nói lớp 6, 7, 8, 9
+  // Địa chỉ máy chấm và hộp nhận bài giống các app luyện nói, nhưng trang này gửi kèm nguon=rieng
+  // để máy chấm dùng nguồn riêng (Groq), không ăn vào lượt chấm của các app lớp 6, 7, 8, 9
   const MAY_CHAM = "https://newtran-cham-diem.anhb7740.workers.dev";
   const HOP_NHAN_BAI = "https://script.google.com/macros/s/AKfycbzbQCaOE6C-UdxrUhjFAFjSPMj_bt3cQpHPhRai9TqHN42lq1Lyd2NvI8gJPLXNBrnO/exec";
   const RATE = 16000;
@@ -291,7 +292,8 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
   const MUC = [["pronunciation", "Phát âm"], ["fluency", "Trôi chảy"], ["grammar", "Ngữ pháp"], ["vocabulary", "Từ vựng"], ["relevance", "Đúng ý"]];
   const LOI = {
     het_lan: "Hôm nay con đã nộp đủ 2 lần, tính cả bài nộp ở app luyện nói. Mai con nộp tiếp nhé.",
-    het_luot: "Hôm nay máy chấm đã hết lượt. Con mở lại trang này sau 7 giờ sáng mai, máy sẽ chấm tiếp bài này, con không phải nộp lại.",
+    het_luot: "Hôm nay máy chấm đã hết lượt. Sáng mai con mở lại trang này, máy sẽ chấm tiếp bài này, con không phải nộp lại.",
+    chua_cai: "Máy chấm chưa sẵn sàng. Bài vẫn còn trong máy con, thầy cô mở máy chấm xong thì con vào lại trang này.",
     ban: "Máy chấm đang đông. Con đợi một phút rồi bấm Chấm lại.",
     mang: "Mạng yếu nên chưa chấm xong. Bài vẫn còn trong máy, con kiểm tra mạng rồi bấm Chấm lại.",
     loi: "Máy chấm gặp lỗi. Con bấm Chấm lại, nếu vẫn lỗi thì báo thầy cô.",
@@ -522,22 +524,26 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
 
   // ===================== GỌI MÁY CHẤM, HỘP NHẬN BÀI =====================
   // Mạng chập chờn thì tự gửi lại, tối đa 3 lần. Gửi trùng không sao: hộp nhận bài nhớ mã bài
-  async function goi(url, body, giay) {
+  // xepHang: lớp nộp cùng lúc thì máy chấm bận từng lúc, cứ đợi tới lượt, tối đa 15 phút
+  async function goi(url, body, giay, xepHang) {
+    const hetCho = Date.now() + 15 * 60000;
     for (let lan = 1; ; lan++) {
       const ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), giay * 1000);
       try {
         const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: ctl.signal });
         const d = await r.json();
-        if (d.ok) return d;
-        throw Object.assign(new Error(d.loi || d.code || "loi"), { ma: LOI[d.code] ? d.code : "loi" });
+        if (d.ok) { if (xepHang) xepHang(false); return d; }
+        throw Object.assign(new Error(d.loi || d.code || "loi"), { ma: LOI[d.code] ? d.code : "loi", cho: Number(d.cho) || 0 });
       } catch (e) {
         const ma = e.ma || "mang";
-        if (lan >= 3 || ma === "het_luot" || ma === "het_lan" || /Chưa có bản ghi âm|Hôm nay đã nhận đủ/.test(e.message)) throw Object.assign(new Error(e.message), { ma });
+        if (ma === "ban" && xepHang && Date.now() < hetCho) { xepHang(true); await nghi(((e.cho || 15) + Math.random() * 8) * 1000); lan--; continue; }
+        if (lan >= 3 || ma === "het_luot" || ma === "het_lan" || ma === "chua_cai" || /Chưa có bản ghi âm|Hôm nay đã nhận đủ/.test(e.message)) { if (xepHang) xepHang(false); throw Object.assign(new Error(e.message), { ma, cho: e.cho }); }
         await nghi((ma === "ban" ? 5000 : 1500) * lan);
       } finally { clearTimeout(hen); }
     }
   }
-  const mayCham = (duong, body, giay) => goi(MAY_CHAM + duong, body, giay);
+  const dangCho = new Set(); // những bài đang xếp hàng
+  const mayCham = (b, duong, body, giay) => goi(MAY_CHAM + duong, body, giay, (co) => { if (co !== dangCho.has(b.ma)) { if (co) dangCho.add(b.ma); else dangCho.delete(b.ma); hien(b.ma); } });
   const hop = (b, them, giay = 120) => goi(HOP_NHAN_BAI, JSON.stringify({ ma: b.ma, ten: b.ten, lop: b.lop, khoi: b.khoi, chuDe: b.chuDe + " (nộp file)", soCau: 1, tongCau: 1, ...them }), giay);
   const base64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 
@@ -562,8 +568,8 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
     const gui = b.daGui ? null : (async () => {
       b.loiGui = "";
       try {
-        const kq = await hop(b, { viec: "ghi_am", loai: "mp3", moc: "Cả bài 0:00", data: base64(b.tieng),
-          cau: [{ n: 6, question: b.de, seconds: b.giayCham, pauses: b.nghi, silent: false, tu: 0, den: b.denCham }] });
+        // Không gửi vị trí câu, để hộp nhận bài khỏi tự chấm bù bằng lượt của các app lớp 6-9
+        const kq = await hop(b, { viec: "ghi_am", loai: "mp3", moc: "Cả bài 0:00", data: base64(b.tieng) });
         b.daGui = true; if (typeof kq.con === "number") b.con = kq.con;
       } catch (e) { b.loiGui = e.ma; if (e.ma === "het_lan") b.loi = "het_lan"; }
       await kho.ghi(b); hien(b.ma);
@@ -572,18 +578,18 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       try {
         if (!b.nghe) {
           const body = base64(b.tieng.subarray(0, b.denCham));
-          const kq = await mayCham("/nghe?type=mp3&khoi=" + b.khoi, body, 60 + body.length / 20000);
+          const kq = await mayCham(b, "/nghe?nguon=rieng&type=mp3&khoi=" + b.khoi, body, 60 + body.length / 20000);
           b.nghe = { text: kq.text, pronunciation: kq.pronunciation, fluency: kq.fluency };
           await kho.ghi(b); hien(b.ma);
         }
         if (b.nghe.text.split(/\s+/).filter((t) => /[a-z]/i.test(t)).length < 3) { b.loi = "khong_ro"; return; }
         // Máy chấm hiểu câu 6 là bài nói dài về một chủ đề, đúng với bài nộp bằng file
-        const kq = await mayCham("/cham", JSON.stringify({ khoi: b.khoi, topic: b.chuDe,
+        const kq = await mayCham(b, "/cham", JSON.stringify({ nguon: "rieng", khoi: b.khoi, topic: b.chuDe,
           items: [{ n: 6, question: b.de, text: b.nghe.text, seconds: b.giayCham, pauses: b.nghi, clarity: b.nghe.pronunciation }] }), 150);
         b.phieu = lamPhieu(b, kq);
       } catch (e) {
         if (b.loi !== "het_lan") b.loi = e.ma || "loi";
-        if (b.loi === "het_luot") b.henLai = (Math.floor(Date.now() / 86400000) + 1) * 86400000 + 60000; // 7 giờ sáng Việt Nam
+        if (b.loi === "het_luot") b.henLai = Date.now() + Math.max(600, e.cho || 0) * 1000; // máy chấm báo bao lâu nữa có lượt
       }
     })().finally(async () => { await kho.ghi(b); hien(b.ma); });
     await Promise.all([gui, diem]);
@@ -806,6 +812,7 @@ dialog::backdrop { background: rgba(34, 29, 61, .6); }
       <ol class="buoc">${buoc.map(([t, c]) => `<li class="${c}"><i></i>${t}</li>`).join("")}</ol>
       ${hong ? `<p class="tin xau">${esc(LOI[b.loi] || LOI.loi)}${b.daGui && b.loi !== "het_lan" ? " Thầy cô đã nhận được bản ghi âm." : ""}</p>
         ${b.loi === "khong_ro" || b.loi === "het_lan" ? `<button class="nut chinh to-het" type="button" data-di="nop" style="margin-top:14px">Về trang nộp bài</button>` : b.henLai > Date.now() ? "" : `<button class="nut chinh to-het" type="button" data-lai="${esc(ma)}" style="margin-top:14px">Chấm lại</button>`}`
+      : dangCho.has(ma) ? `<p class="tin">Nhiều bạn đang nộp cùng lúc nên bài của con xếp hàng, tới lượt máy tự chấm. Con cứ để trang mở, hoặc lát nữa mở lại.</p>`
       : `<p class="tin">Thường xong sau khoảng một phút. Con cứ để trang mở. Lỡ đóng thì mở lại trang này, máy chấm tiếp.</p>`}</div>`;
     veSong($("songPhieu"), b.song);
   }
