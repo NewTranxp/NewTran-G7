@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quản trị, nộp bài nói</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3f2a8c">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(font/bvp-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(font/bvp-latin-600.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url(font/bvp-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(font/bvp-vietnamese-400.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(font/bvp-vietnamese-600.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url(font/bvp-vietnamese-700.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+:root { color-scheme: light; --muc: #3f2a8c; --muc-dam: #2f1e6e; --do: #cf1f2e; --ban: #e6e9f4; --ke: #ccd4f0; --chu: #221d3d; --chu-nhat: #5d5879; --dung: #13724a; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--ban); color: var(--chu); font: 16px/1.55 "Be Vietnam Pro", system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; } button, input, select, textarea { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid #1b86e0; outline-offset: 2px; }
+.nho { font-size: 14px; color: var(--chu-nhat); }
+.dau { background: var(--muc); color: #fff; }
+.dau > div { max-width: 1040px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.dau h1 { font-size: 19px; margin-right: auto; } .dau span { color: #d8d0f5; font-size: 15px; }
+.dau button { background: none; border: 1px solid #8d7ad0; border-radius: 6px; color: #fff; padding: 6px 12px; min-height: 40px; }
+nav { background: #fff; border-bottom: 1px solid var(--ke); position: sticky; top: 0; z-index: 3; }
+nav > div { max-width: 1040px; margin: 0 auto; padding: 0 8px; display: flex; overflow-x: auto; }
+nav button { flex: none; background: none; border: 0; border-bottom: 3px solid transparent; min-height: 48px; padding: 0 14px; font-weight: 600; color: var(--chu-nhat); }
+nav button[aria-current="page"] { color: var(--muc); border-bottom-color: var(--muc); }
+main { max-width: 1040px; margin: 0 auto; padding: 18px 12px 48px; }
+.to { background: #fff; border-radius: 4px; box-shadow: 0 1px 0 #c3cae4; padding: 18px 16px 20px; } .to + .to { margin-top: 14px; }
+@media (min-width: 640px) { .to { padding: 22px 26px 26px; } }
+.to h2 { font-size: 19px; color: var(--muc); } .to h3 { font-size: 16px; margin-top: 18px; } .to > p { margin-top: 6px; }
+label.o { display: block; margin-top: 14px; font-weight: 600; }
+label.o input, label.o select, label.o textarea { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; background: #fff; border: 1.5px solid #a9a2cf; border-radius: 6px; font-weight: 400; }
+textarea { resize: vertical; line-height: 1.5; }
+.luoi { display: grid; gap: 0 16px; } @media (min-width: 640px) { .luoi { grid-template-columns: 1fr 1fr; } .luoi.ba { grid-template-columns: 1fr 1fr 1fr; } }
+.hang { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.nut { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 18px; border-radius: 6px; border: 1.5px solid var(--muc); background: #fff; color: var(--muc); font-weight: 600; text-align: center; }
+.nut.chinh { background: var(--muc); color: #fff; } .nut.chinh:hover { background: var(--muc-dam); } .nut.do { border-color: var(--do); color: var(--do); }
+.nut.nhe { min-height: 38px; padding: 4px 12px; font-size: 15px; } .nut:disabled { opacity: .5; cursor: default; }
+.nut input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; } label.nut { position: relative; cursor: pointer; } label.nut:focus-within { outline: 3px solid #1b86e0; outline-offset: 2px; }
+.tin { margin-top: 12px; padding: 10px 13px; border-radius: 6px; background: #ecebfa; } .tin:empty { display: none; } .tin.xau { background: #fdecec; color: #8e1420; } .tin.tot { background: #e6f4ec; color: #0d5236; }
+.cuon { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; } th { text-align: left; font-size: 14px; color: var(--chu-nhat); white-space: nowrap; }
+th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--ke); vertical-align: middle; } td.so { font-weight: 700; font-variant-numeric: tabular-nums; } td.ma { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.khoa { border: 1px solid var(--ke); border-radius: 6px; padding: 14px 16px; margin-top: 12px; } .khoa h3 { margin: 0; }
+.dau-khoa { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .dau-khoa h3 { margin-right: auto; }
+.nhan { font-size: 14px; font-weight: 600; padding: 2px 9px; border-radius: 4px; background: #ecebfa; } .nhan.tot { background: #e6f4ec; color: #0d5236; } .nhan.xau { background: #fdecec; color: #8e1420; }
+.chon-khoi { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; } .chon-khoi label, label.tich { display: inline-flex; gap: 8px; align-items: center; min-height: 32px; font-weight: 400; } input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--muc); }
+dialog { border: 0; padding: 0; border-radius: 6px; width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--chu); } dialog::backdrop { background: rgba(34, 29, 61, .6); }
+.hop { padding: 20px 18px; } .hop h2 { color: var(--muc); font-size: 19px; } .hop h3 { margin-top: 16px; font-size: 16px; } .hop s { color: var(--do); } .hop b.d { color: var(--dung); } .hop li { margin: 5px 0 0 20px; }
+audio { width: 100%; margin-top: 10px; } a { color: var(--muc); }
+footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0 16px 28px; }
+</style>
+</head>
+<body>
+<header class="dau"><div><h1>Quản trị app nộp bài nói</h1><span id="ai"></span><button type="button" id="ra" hidden>Đăng xuất</button></div></header>
+<nav id="tab" hidden><div>
+  <button type="button" data-tab="diem">Bài nộp và điểm</button><button type="button" data-tab="hs">Danh sách lớp</button><button type="button" data-tab="giao">Giao bài</button>
+  <button type="button" data-tab="khoa">Khóa AI</button><button type="button" data-tab="hd">Hướng dẫn chấm</button><button type="button" data-tab="gv">Giáo viên</button>
+</div></nav>
+<main>
+  <section id="t-vao"><form class="to" id="donVao" style="max-width:480px;margin:24px auto 0">
+    <h2>Đăng nhập</h2><p>Quản trị dùng mã chủ (CHU-...). Giáo viên dùng mã giáo viên (GV-...) do quản trị cấp.</p>
+    <label class="o">Mã<input id="ma" type="password" autocomplete="current-password" spellcheck="false" maxlength="24" required></label>
+    <label class="tich" style="margin-top:12px"><input type="checkbox" id="nhoMa"> Nhớ mã trên máy này</label>
+    <p class="tin xau" id="loiVao" role="alert"></p><button class="nut chinh" style="width:100%;margin-top:16px" id="nutVao">Đăng nhập</button>
+  </form></section>
+
+  <section id="t-diem" hidden><div class="to">
+    <h2>Bài nộp và điểm</h2>
+    <div class="luoi ba"><label class="o" data-chu>Giáo viên<select id="dGv"></select></label><label class="o">Lớp<select id="dLop"></select></label><label class="o">Chủ đề<select id="dCd"></select></label></div>
+    <div class="hang"><button class="nut chinh" type="button" id="taiDiem">Tải bảng điểm (Excel)</button><button class="nut" type="button" id="docDiem">Làm mới</button><span class="nho" id="tomTat"></span></div>
+    <p class="tin" id="tinDiem" role="status"></p>
+    <div class="cuon"><table id="bangDiem"></table></div></div></section>
+
+  <section id="t-hs" hidden><div class="to">
+    <h2>Tải danh sách lớp lên</h2>
+    <p>File Excel cần cột "Họ và tên" và cột "Lớp". Mỗi em sẽ có một mã ghi sẵn tên. Tải lại danh sách cũ thì không tạo trùng.</p>
+    <div class="luoi ba"><label class="o" data-chu>Giáo viên<select id="hGv"></select></label><label class="o">Lớp, nếu file không có cột lớp<input id="hLop" maxlength="10" placeholder="7A"></label><label class="o" data-chu>Mã dùng đến hết ngày<input id="hHan" type="date"></label></div>
+    <div class="hang"><label class="nut chinh">Chọn file danh sách<input type="file" id="hFile" accept=".xlsx,.xls,.csv,.txt"></label><button class="nut" type="button" id="fileMau">Tải file mẫu</button></div>
+    <label class="o">Hoặc dán danh sách, mỗi dòng một em<textarea id="hDan" rows="3" placeholder="Nguyễn Văn An, 7A"></textarea></label>
+    <p class="tin" id="tinHs" role="status"></p>
+    <div id="xemTruoc" hidden><div class="cuon"><table id="bangTruoc"></table></div><div class="hang"><button class="nut chinh" type="button" id="gui"></button><button class="nut" type="button" id="huy">Hủy</button></div></div></div>
+    <div class="to"><h2>Mã học sinh</h2>
+      <div class="hang"><label style="font-weight:600">Lớp <select id="mLop" style="padding:8px 10px;border:1.5px solid #a9a2cf;border-radius:6px;background:#fff"></select></label><button class="nut" type="button" id="taiMa">Tải danh sách mã (Excel)</button><button class="nut" type="button" id="chepMa">Chép tin gửi Zalo</button></div>
+      <p class="nho" id="soMa" style="margin-top:8px"></p><div class="cuon"><table id="bangMa"></table></div></div>
+    <div class="to" data-chu><h2>Cấp mã trống cho giáo viên</h2><p>Giáo viên khác chỉ ghi được tên học sinh vào số mã được cấp ở đây. Chọn giáo viên ở khung phía trên.</p>
+      <div class="luoi ba"><label class="o">Khối<select id="cKhoi"><option>6</option><option>7</option><option>8</option><option>9</option></select></label><label class="o">Số mã<input id="cSo" type="number" min="1" max="200" value="40"></label><label class="o">Dùng đến hết ngày<input id="cHan" type="date"></label></div>
+      <div class="hang"><button class="nut" type="button" id="capMa">Cấp mã</button></div></div></section>
+
+  <section id="t-giao" hidden><div class="to"><h2>Tạo link giao bài</h2><p>Học sinh mở link này thấy sẵn đề, chỉ cần ghi âm hoặc gửi file.</p>
+    <label class="o">Chủ đề<input id="gCd" maxlength="70" placeholder="Hobbies"></label><label class="o">Câu hỏi hoặc đề bài<textarea id="gDe" rows="3" maxlength="280" placeholder="Please tell me about your hobbies."></textarea></label>
+    <div class="hang"><button class="nut chinh" type="button" id="gTao">Tạo và chép link</button></div><label class="o" id="gRa" hidden>Link giao bài<textarea id="gUrl" rows="2" readonly></textarea></label><p class="tin" id="tinGiao" role="status"></p></div>
+    <div class="to"><h2>Dòng chữ chạy</h2><p>Học sinh của thầy cô thấy dòng này ở đầu trang và cuối ảnh phiếu điểm.</p><label class="o">Nội dung<input id="chuChay" maxlength="160"></label><div class="hang"><button class="nut" type="button" id="luuChu">Lưu dòng chữ</button></div><p class="tin" id="tinChu" role="status"></p></div></section>
+
+  <section id="t-khoa" hidden><div class="to"><h2>Khóa AI</h2><p>App dùng khóa ở trên trước. Khóa hết lượt hay hỏng thì tự chuyển sang khóa kế tiếp. Khóa chỉ cất ở máy chủ, trang này chỉ hiện 4 ký tự cuối.</p>
+    <p class="tin" id="tinKhoa" role="status"></p><div id="dsKhoa"></div></div>
+    <div class="to" id="oThemKhoa"><h2 id="tieuKhoa">Gắn khóa mới</h2><form id="donKhoa" autocomplete="off">
+      <label class="o">Hãng AI<select id="kHang"></select></label><p class="nho" id="kGhi" style="margin-top:8px"></p>
+      <label class="o" id="oTk">Account ID của Cloudflare<input id="kTk" maxlength="40" spellcheck="false" placeholder="32 ký tự, chữ và số"></label>
+      <label class="o" id="oGoc">Địa chỉ API<input id="kGoc" maxlength="200" spellcheck="false" placeholder="https://api.example.com/v1"></label>
+      <label class="o">Khóa API<input id="kKhoa" type="password" autocomplete="new-password" spellcheck="false" maxlength="400"></label>
+      <div class="luoi"><label class="o" id="oNghe">Model nghe<input id="kNghe" maxlength="100" spellcheck="false"></label><label class="o">Model chấm<input id="kCham" maxlength="100" spellcheck="false"></label></div>
+      <p style="font-weight:600;margin-top:14px">Dùng cho khối</p><div class="chon-khoi" id="kKhoi"></div>
+      <label class="tich" style="margin-top:10px"><input type="checkbox" id="kBat" checked> Đang bật</label>
+      <div class="hang"><button class="nut chinh" id="luuKhoa">Lưu và thử khóa</button></div></form></div>
+    <div class="to" data-chu><h2>Giới hạn chi phí</h2><p id="homNay"></p><label class="o">Cả app nhận tối đa mấy bài một ngày<input id="toiDa" type="number" min="1" max="5000"></label><div class="hang"><button class="nut" type="button" id="luuToiDa">Lưu giới hạn</button></div></div></section>
+
+  <section id="t-hd" hidden><div class="to"><h2>Hướng dẫn chấm</h2><p>AI chấm theo bản soạn sẵn của New Tran. Thầy cô có thể tải lên bản khác cho từng khối.</p><p class="nho" id="dangDung"></p>
+      <div class="hang"><button class="nut" type="button" id="hdMau">Tải bản soạn sẵn về để sửa</button></div><p class="tin" id="tinHd" role="status"></p><div id="dsHd"></div></div>
+    <div class="to" id="oHd"><h2 id="tieuHd">Tải bản hướng dẫn mới</h2>
+      <div class="hang"><label class="nut">Chọn file Word, PDF hoặc txt<input type="file" id="hdFile" accept=".docx,.pdf,.txt,.md"></label><span class="nho">hoặc dán thẳng vào ô bên dưới</span></div>
+      <label class="o">Tên bản<input id="hdTen" maxlength="80" placeholder="Chấm học kỳ 2, lớp 8"></label>
+      <label class="o">Nội dung hướng dẫn<textarea id="hdChu" rows="12" maxlength="20000"></textarea></label>
+      <p style="font-weight:600;margin-top:14px">Dùng cho khối</p><div class="chon-khoi" id="hdKhoi"></div>
+      <p style="font-weight:600;margin-top:14px">Tỉ lệ điểm (%)</p><p class="nho">Điểm chung tính theo tỉ lệ này. Để đều 20 nếu năm mục ngang nhau.</p><div class="luoi ba" id="hdTiLe"></div>
+      <div class="hang"><button class="nut chinh" type="button" id="luuHd">Lưu và dùng bản này</button><button class="nut" type="button" id="boSuaHd" hidden>Thôi sửa</button></div></div></section>
+
+  <section id="t-gv" hidden><div class="to"><h2>Giáo viên được cấp quyền</h2><p class="tin" id="tinGv" role="status"></p><div class="cuon"><table id="bangGv"></table></div></div>
+    <div class="to"><h2>Thêm giáo viên</h2><label class="o">Họ tên và trường<input id="gvTen" maxlength="80" placeholder="Ms. Lan Nguyễn – Trường THCS ABC"></label><div class="hang"><button class="nut chinh" type="button" id="themGv">Thêm và tạo mã giáo viên</button></div></div></section>
+</main>
+<footer id="chan"></footer>
+<dialog id="hopBai"><div class="hop" id="trongHop"></div></dialog>
+
+<script>
+"use strict";
+(() => {
+  // © New Tran. Giữ mọi quyền.
+  const MAY_CHU = "/*MAY_CHU*/";
+  const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const so = (n) => n == null ? "" : String(n).replace(".", ","), ngay = (t) => new Date(t).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const nho = { doc(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, ghi(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+  const MUC = [["pronunciation", "Phát âm"], ["fluency", "Trôi chảy"], ["grammar", "Ngữ pháp"], ["vocabulary", "Từ vựng"], ["relevance", "Đúng ý"]];
+  const LOI = {
+    sai_ma: "Mã không đúng.", khoa: "Mã này đang bị khóa.", het_han: "Mã này đã hết hạn.", cho: "Nhập sai nhiều lần quá, đợi 10 phút rồi thử lại.", mang: "Chưa kết nối được máy chủ. Kiểm tra mạng rồi bấm lại.",
+    khong_quyen: "Quản trị chưa cấp quyền này cho thầy cô.", khoa_sai: "Khóa API chưa đúng. Dán lại đủ cả khóa, không có dấu cách.", tai_khoan_sai: "Account ID của Cloudflare gồm 32 chữ và số. Chép lại trong trang Workers AI, mục Use REST API.",
+    goc_sai: "Địa chỉ API phải bắt đầu bằng https://.", gemini: "Đây là khóa của Google Gemini. Google không cho dùng Gemini API trong trang mà người dưới 18 tuổi có thể vào, nên app không nhận.", thieu_model: "Ghi tên model nghe hoặc model chấm.",
+    hd_ngan: "Bản hướng dẫn ngắn quá. Ghi ít nhất vài câu.", hd_dai: "Bản hướng dẫn dài quá 20.000 ký tự. Rút gọn lại phần cần cho việc chấm.", thieu_ten: "Có em thiếu họ hoặc tên. Xem lại danh sách.", thieu_lop: "Có em ghi lớp chưa đúng, ví dụ đúng là 7A.", ban: "Máy chủ đang bận, đợi một chút rồi bấm lại."
+  };
+  const GHI_HANG = {
+    cloudflare: "Hợp với lớp đông. Có máy nghe riêng để chấm phát âm và độ trôi chảy. Lấy Account ID và khóa trong trang Cloudflare, mục Workers AI, Use REST API. Gói trả phí tính tiền theo lượt dùng vượt mức miễn phí.",
+    groq: "Có lượt miễn phí mỗi ngày. Phát âm ước lượng theo độ rõ khi máy nghe. Lấy khóa ở console.groq.com, mục API Keys.",
+    openai: "Trả tiền theo lượt. Không có điểm phát âm. OpenAI yêu cầu học sinh từ 13 tuổi, trừ khi tài khoản đã bật zero data retention, nên app để sẵn khối 8 và 9.",
+    claude: "Trả tiền theo lượt. Chỉ chấm nội dung, không nghe được, nên cần thêm một khóa khác để nghe.",
+    khac: "Dành cho hãng có API theo chuẩn OpenAI. Trước khi gắn, xem hãng đó có cho dùng với học sinh dưới 18 tuổi không."
+  };
+  let maMay = nho.doc("nb_may"); if (!maMay) { maMay = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14); nho.ghi("nb_may", maMay); }
+  let ma = nho.doc("nb_qt"), tq = null, bai = [], hs = [], xem = [], suaHd = "";
+
+  async function goi(viec, them, giay = 60) {
+    const ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), giay * 1000);
+    let d;
+    try { d = await (await fetch(MAY_CHU, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal, body: JSON.stringify({ viec, ma, may: maMay, ...them }) })).json(); }
+    catch (e) { throw new Error(LOI.mang); } finally { clearTimeout(hen); }
+    if (d.ok) return d;
+    if (d.code === "thieu_ma") throw new Error(`Còn thiếu ${d.loi} mã trống. Thầy cô nhờ quản trị cấp thêm mã rồi tải lại danh sách.`);
+    throw new Error(LOI[d.code] || d.loi || "Máy chủ gặp lỗi. Thử lại sau một chút.");
+  }
+  const bao = (id, chu, kieu) => { const e = $(id); e.textContent = chu || ""; e.className = "tin" + (kieu ? " " + kieu : ""); };
+  async function lam(nut, tin, viec) { // khóa nút trong lúc chờ, tránh bấm hai lần
+    if (nut && nut.disabled) return; if (nut) nut.disabled = true;
+    try { await viec(); } catch (e) { console.log(e); bao(tin, e.message, "xau"); } finally { if (nut) nut.disabled = false; }
+  }
+  const chep = async (t) => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } };
+  const trangHs = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+  const taiVe = (blob, ten) => { const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = ten; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  const napJs = (src) => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error(LOI.mang)); document.head.appendChild(s); });
+  async function xuatExcel(sheets, ten) {
+    await napJs("thu-vien/write-excel-file.min.js");
+    const dau = (t) => ({ value: t, fontWeight: "bold", backgroundColor: "#ecebfa", wrap: true, alignVertical: "center" });
+    const kq = window.writeXlsxFile(sheets.map((s) => ({ sheet: s.ten, stickyRowsCount: 1, columns: s.rong.map((width) => ({ width })), data: [s.cot.map(dau), ...s.hang.map((h) => h.map((v) => v == null || v === "" ? null : typeof v === "number" ? { type: Number, value: v } : { type: String, value: String(v), wrap: String(v).length > 40 }))] })));
+    taiVe(await kq.toBlob(), ten.replace(/[\\/:*?"<>|]/g, "-") + ".xlsx");
+  }
+
+  // ===================== ĐĂNG NHẬP, TAB =====================
+  function nhan(d) { tq = d; ve(); }
+  async function vao() {
+    try { nhan(await goi("qt_vao")); if ($("nhoMa").checked || nho.doc("nb_qt")) nho.ghi("nb_qt", ma); mo("diem"); docBai(); return true; }
+    catch (e) { tq = null; bao("loiVao", e.message, "xau"); return false; }
+  }
+  $("donVao").addEventListener("submit", (e) => { e.preventDefault(); ma = $("ma").value.trim(); bao("loiVao", ""); lam($("nutVao"), "loiVao", vao); });
+  $("ra").onclick = () => { nho.ghi("nb_qt", ""); location.reload(); };
+  function mo(t) {
+    document.querySelectorAll("main > section").forEach((s) => { s.hidden = s.id !== "t-" + t; });
+    document.querySelectorAll("nav button").forEach((b) => { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  }
+  document.querySelector("nav").addEventListener("click", (e) => { const t = e.target.dataset.tab; if (t) mo(t); });
+
+  function ve() {
+    const chu = tq.vai === "chu";
+    $("tab").hidden = $("ra").hidden = false; $("ai").textContent = (chu ? "Quản trị: " : "Giáo viên: ") + tq.ten;
+    document.querySelectorAll("[data-chu]").forEach((e) => { e.hidden = !chu; }); document.querySelector('[data-tab="gv"]').hidden = !chu;
+    document.querySelector('[data-tab="khoa"]').hidden = !tq.ganKhoa; document.querySelector('[data-tab="hd"]').hidden = !tq.doiHd;
+    if (document.activeElement !== $("chuChay")) $("chuChay").value = tq.chu;
+    if (chu) {
+      const o = tq.gv.map((g) => `<option value="${esc(g.ma)}">${esc(g.ten)}</option>`).join("");
+      ["dGv", "hGv"].forEach((i) => { const cu = $(i).value; $(i).innerHTML = o; if (cu) $(i).value = cu; });
+      $("toiDa").value = tq.toiDaNgay; $("homNay").textContent = `Hôm nay đã nhận ${tq.homNay} bài. Giới hạn này giúp tiền AI không vượt dự tính.`;
+      $("bangGv").innerHTML = `<tr><th>Giáo viên</th><th>Mã giáo viên</th><th>Đang mở</th><th>Gắn khóa AI</th><th>Đổi hướng dẫn</th><th>Dùng khóa của quản trị</th></tr>` + tq.gv.map((g) => `<tr><td>${esc(g.ten)}</td><td class="ma">${g.laChu ? "Dùng mã chủ" : `${esc(g.ma)} <button class="nut nhe" type="button" data-chep="${esc(g.ma)}">Chép</button>`}</td>${["mo", "ganKhoa", "doiHd", "khoaChu"].map((m) => `<td>${g.laChu ? "Có" : `<input type="checkbox" data-gv="${esc(g.ma)}" data-muc="${m}" ${g[m] ? "checked" : ""} aria-label="${{ mo: "Đang mở", ganKhoa: "Gắn khóa AI", doiHd: "Đổi hướng dẫn", khoaChu: "Dùng khóa của quản trị" }[m]}, ${esc(g.ten)}">`}</td>`).join("")}</tr>`).join("");
+    }
+    veKhoa(); veHd();
+  }
+
+  // ===================== BÀI NỘP, ĐIỂM =====================
+  async function docBai() { bao("tinDiem", "Đang tải danh sách bài."); const d = await goi("qt_bai", { maGv: $("dGv").value }, 90); bai = d.ds; hs = d.hs; bao("tinDiem", ""); locLop(); veDiem(); veMa(); }
+  const lopCua = (a) => [...new Set(a.map((x) => x.lop).filter(Boolean))].sort((x, y) => x.localeCompare(y, "vi", { numeric: true }));
+  function dien(id, ds, dau) { const cu = $(id).value; $(id).innerHTML = `<option value="">${dau}</option>` + ds.map((x) => `<option>${esc(x)}</option>`).join(""); if (ds.includes(cu)) $(id).value = cu; }
+  function locLop() { const l = lopCua([...bai, ...hs]); dien("dLop", l, "Tất cả các lớp"); dien("mLop", l, "Tất cả"); dien("dCd", [...new Set(bai.map((b) => b.chuDe))].sort(), "Tất cả chủ đề"); }
+  const loc = () => bai.filter((b) => (!$("dLop").value || b.lop === $("dLop").value) && (!$("dCd").value || b.chuDe === $("dCd").value));
+  function veDiem() {
+    const ds = loc(), co = ds.filter((b) => b.diem != null);
+    $("tomTat").textContent = ds.length ? `${ds.length} bài, ${co.length} bài đã có điểm${co.length ? `, trung bình ${so(Math.round(co.reduce((t, b) => t + b.diem, 0) / co.length * 10) / 10)}` : ""}` : "";
+    $("bangDiem").innerHTML = ds.length ? `<tr><th>Thời gian</th><th>Họ tên</th><th>Lớp</th><th>Chủ đề</th><th>Điểm</th><th></th></tr>` + ds.slice(0, 300).map((b) => `<tr><td class="nho">${ngay(b.luc)}</td><td>${esc(b.ten)}</td><td>${esc(b.lop)}</td><td>${esc(b.chuDe)}</td><td class="so">${b.diem == null ? `<span class="nhan${b.trangThai === "Chờ chấm" ? "" : " xau"}">${esc(b.trangThai)}</span>` : so(b.diem)}</td><td><button class="nut nhe" type="button" data-bai="${esc(b.ma)}">Nghe và xem phiếu</button></td></tr>`).join("") : `<tr><td>Chưa có bài nào.</td></tr>`;
+  }
+  ["dLop", "dCd"].forEach((i) => $(i).addEventListener("change", veDiem));
+  $("dGv").addEventListener("change", () => { $("hGv").value = $("dGv").value; lam(null, "tinDiem", docBai); });
+  $("hGv").addEventListener("change", () => { $("dGv").value = $("hGv").value; lam(null, "tinHs", docBai); });
+  $("docDiem").onclick = (e) => lam(e.target, "tinDiem", docBai);
+  $("taiDiem").onclick = (e) => lam(e.target, "tinDiem", async () => {
+    await docBai();
+    const lop = $("dLop").value, cd = $("dCd").value, ds = loc(), chuDe = [...new Set(ds.map((b) => b.chuDe))].sort();
+    // Đủ cả lớp theo danh sách, em chưa nộp để trống. Bài của mã thử (không có trong danh sách) xếp cuối
+    const nguoi = new Map(hs.filter((h) => h.ten && (!lop || h.lop === lop)).map((h) => [h.ma.replace(/[^A-Z0-9]/gi, "").toUpperCase(), { ten: h.ten, lop: h.lop, bai: [] }]));
+    ds.forEach((b) => { if (!nguoi.has(b.maHs)) nguoi.set(b.maHs, { ten: b.ten, lop: b.lop, bai: [] }); nguoi.get(b.maHs).bai.push(b); });
+    const thuTu = [...nguoi.values()].sort((a, b) => a.lop.localeCompare(b.lop, "vi", { numeric: true })), tron = (n) => Math.round(n * 10) / 10;
+    const cao = (n, c) => { const d = n.bai.filter((b) => b.chuDe === c && b.diem != null).map((b) => b.diem); return d.length ? Math.max(...d) : null; };
+    if (!thuTu.length) return bao("tinDiem", "Chưa có học sinh hay bài nộp nào để tải.", "xau");
+    await xuatExcel([
+      { ten: "Bảng điểm", rong: [6, 28, 8, 12, ...chuDe.map(() => 18), 12], cot: ["STT", "Họ và tên", "Lớp", "Số bài nộp", ...chuDe.map((c) => c + " (cao nhất)"), "Trung bình"],
+        hang: thuTu.map((n, i) => { const d = chuDe.map((c) => cao(n, c)), co = d.filter((v) => v != null); return [i + 1, n.ten, n.lop, n.bai.length, ...d, co.length ? tron(co.reduce((a, b) => a + b, 0) / co.length) : null]; }) },
+      { ten: "Chi tiết từng bài", rong: [18, 28, 8, 26, 8, 10, 10, 10, 10, 10, 14, 70], cot: ["Thời gian nộp", "Họ và tên", "Lớp", "Chủ đề", "Điểm", ...MUC.map((m) => m[1]), "Trạng thái", "Lời phê"], hang: ds.map((b) => [ngay(b.luc), b.ten, b.lop, b.chuDe, b.diem, ...b.muc, b.trangThai, b.phe]) }
+    ], ["Bảng điểm nói", lop && "lớp " + lop, cd, new Date().toLocaleDateString("vi-VN").replace(/\//g, "-")].filter(Boolean).join(" - "));
+    bao("tinDiem", "Đã tải bảng điểm. Điểm AI để tham khảo, thầy cô xem lại trước khi lấy làm điểm chính thức.", "tot");
+  });
+  async function moBai(maBai) {
+    $("trongHop").innerHTML = "<p>Đang mở bài.</p>"; $("hopBai").showModal();
+    const dong = `<div class="hang"><button class="nut" type="button" data-dong>Đóng</button></div>`;
+    try {
+      const b = (await goi("qt_phieu", { maBai })).bai, p = b.phieu, a = p && p.answers[0];
+      $("trongHop").innerHTML = `<h2>${esc(b.ten)}, lớp ${esc(b.lop)}</h2><p class="nho">${ngay(b.luc)}, ${esc(b.chuDe)}</p><div id="oNgheBai"><div class="hang"><button class="nut" type="button" id="ngheBai">Nghe bài nói</button></div></div>` +
+        (p ? `<h3>Điểm ${so(p.total)}/10</h3><p>${MUC.filter(([k]) => k in p.scores).map(([k, t]) => `${t} ${so(p.scores[k])}`).join(", ")}</p><p style="margin-top:6px">${esc(p.summary)}</p><h3>Lời máy nghe được</h3><p>${esc(a.said)}</p>${a.errors.length ? `<h3>Lỗi</h3><ul>${a.errors.map((e) => `<li><s>${esc(e.wrong)}</s> sửa thành <b class="d">${esc(e.right)}</b>. ${esc(e.why)}</li>`).join("")}</ul>` : ""}<p class="nho" style="margin-top:14px">Chấm theo bản hướng dẫn: ${esc(p.huongDan)}. Máy chấm: ${esc((tq.hang.find((h) => h.hang === p.boi) || {}).ten || p.boi)}.</p>` : "<p style='margin-top:14px'>Bài này chưa có điểm.</p>") + dong;
+      $("ngheBai").onclick = async (e) => { e.target.disabled = true; e.target.textContent = "Đang tải bản ghi âm"; try { const s = atob((await goi("qt_tieng", { maBai }, 120)).data); $("oNgheBai").innerHTML = `<audio controls autoplay src="${URL.createObjectURL(new Blob([Uint8Array.from(s, (c) => c.charCodeAt(0))], { type: "audio/mpeg" }))}"></audio>`; } catch (x) { e.target.disabled = false; e.target.textContent = "Chưa tải được, bấm lại"; } };
+    } catch (e) { $("trongHop").innerHTML = `<p>${esc(e.message)}</p>` + dong; }
+  }
+
+  // ===================== DANH SÁCH LỚP =====================
+  const chuanTen = (s) => { const t = String(s || "").normalize("NFC").replace(/\s+/g, " ").trim(); return t === t.toLocaleUpperCase("vi") || t === t.toLocaleLowerCase("vi") ? t.toLocaleLowerCase("vi").replace(/(^|[\s'.-])(\p{L})/gu, (_, a, c) => a + c.toLocaleUpperCase("vi")) : t; };
+  const chuanLop = (s) => String(s || "").normalize("NFC").toLocaleUpperCase("vi").replace(/LỚP|\s+/g, "");
+  const tenTot = (t) => t.split(" ").length >= 2 && /^[\p{L}\s'.-]+$/u.test(t), lopTot = (l) => /^[6-9]([A-ZĐ]{1,3}\d{0,2}|[/.\-]?\d{1,2}[A-Z]?)$/.test(l);
+  function docHang(hang, tenSheet) { // tự tìm dòng tiêu đề, kể cả khi file có phần tên trường ở trên
+    const sach = (s) => String(s).normalize("NFC").toLocaleLowerCase("vi").replace(/\s+/g, " ").trim();
+    let i = hang.findIndex((h) => h.some((o) => /^(họ và tên|họ tên|tên học sinh|họ và tên học sinh|họ tên học sinh|họ đệm|họ và tên đệm|họ và đệm)$/.test(sach(o))));
+    let cTen = 0, cDem = -1, cLop = -1;
+    if (i >= 0) {
+      const d = hang[i].map(sach);
+      cDem = d.findIndex((o) => /^(họ đệm|họ và tên đệm|họ và đệm)$/.test(o)); cTen = cDem >= 0 ? d.indexOf("tên") : d.findIndex((o) => /họ và tên|họ tên|tên học sinh/.test(o)); cLop = d.findIndex((o) => /^(lớp|tên lớp|lớp học)$/.test(o));
+      if (cDem >= 0 && cTen < 0) cTen = cDem + 1;
+    } else { cLop = 1; }
+    const lopChung = chuanLop($("hLop").value) || (lopTot(chuanLop(tenSheet)) ? chuanLop(tenSheet) : "");
+    return hang.slice(i + 1).map((h) => ({ ten: chuanTen(cDem >= 0 ? h[cDem] + " " + h[cTen] : h[cTen]), lop: chuanLop(cLop >= 0 ? h[cLop] : "") || lopChung })).filter((x) => x.ten && /\p{L}{1,}/u.test(x.ten) && !/^(tổng|người lập|giáo viên|hiệu trưởng|danh sách)/i.test(x.ten));
+  }
+  function hienTruoc(ds) {
+    xem = ds;
+    const xau = ds.filter((x) => !tenTot(x.ten) || !lopTot(x.lop)), theoLop = {};
+    ds.forEach((x) => { theoLop[x.lop || "chưa có lớp"] = (theoLop[x.lop || "chưa có lớp"] || 0) + 1; });
+    if (!ds.length) { $("xemTruoc").hidden = true; return bao("tinHs", "Không tìm thấy học sinh nào trong danh sách. File cần cột Họ và tên.", "xau"); }
+    bao("tinHs", `Đọc được ${ds.length} em: ${Object.entries(theoLop).map(([l, n]) => `lớp ${l} có ${n} em`).join(", ")}.` + (xau.length ? ` Có ${xau.length} dòng cần sửa (tô đỏ), những dòng này sẽ được bỏ qua.` : ""), xau.length ? "xau" : "tot");
+    $("bangTruoc").innerHTML = `<tr><th>STT</th><th>Họ và tên</th><th>Lớp</th></tr>` + ds.slice(0, 400).map((x, i) => `<tr${tenTot(x.ten) && lopTot(x.lop) ? "" : ' style="color:#cf1f2e"'}><td>${i + 1}</td><td>${esc(x.ten)}</td><td>${esc(x.lop || "thiếu lớp")}</td></tr>`).join("");
+    $("gui").textContent = `Tạo mã cho ${ds.length - xau.length} em`; $("gui").disabled = ds.length === xau.length; $("xemTruoc").hidden = false;
+  }
+  const docExcel = (buf) => new Promise((ok, no) => { const w = new Worker("thu-vien/doc-excel.js"), hen = setTimeout(() => { w.terminate(); no(new Error("File này mở lâu quá. Lưu lại thành .xlsx rồi thử lại.")); }, 20000); w.onmessage = (e) => { clearTimeout(hen); w.terminate(); e.data.ok ? ok(e.data.sheets) : no(new Error("Không mở được file này. Lưu lại thành .xlsx rồi thử lại.")); }; w.onerror = () => { clearTimeout(hen); no(new Error(LOI.mang)); }; w.postMessage(buf, [buf]); });
+  $("hFile").addEventListener("change", () => lam(null, "tinHs", async () => {
+    const f = $("hFile").files[0]; if (!f) return; $("hFile").value = "";
+    if (f.size > 10e6) throw new Error("File nặng quá 10 MB.");
+    bao("tinHs", "Đang đọc file.");
+    if (/\.(csv|txt)$/i.test(f.name)) return hienTruoc(docHang((await f.text()).replace(/^\ufeff/, "").split(/\r?\n/).map((d) => d.split(/[,;\t]/)), ""));
+    const sheets = await docExcel(await f.arrayBuffer());
+    hienTruoc(sheets.flatMap((s) => docHang(s.hang, s.ten)));
+  }));
+  $("hDan").addEventListener("change", () => { const t = $("hDan").value.trim(); if (t) hienTruoc(docHang(t.split(/\r?\n/).map((d) => d.replace(/^\s*\d+[.)\t ]\s*/, "").split(/[,;\t]/)), "")); });
+  $("huy").onclick = () => { $("xemTruoc").hidden = true; $("hDan").value = ""; bao("tinHs", ""); };
+  $("gui").onclick = (e) => lam(e.target, "tinHs", async () => {
+    const d = await goi("qt_tai_lop", { ds: xem.filter((x) => tenTot(x.ten) && lopTot(x.lop)), maGv: $("hGv").value, han: $("hHan").value }, 180);
+    hs = d.ds; $("xemTruoc").hidden = true; $("hDan").value = ""; locLop(); veMa();
+    bao("tinHs", `Xong. ${d.moi} em có mã mới${d.coSan ? `, ${d.coSan} em đã có mã từ trước` : ""}. Thầy cô tải danh sách mã ở khung bên dưới để phát cho lớp.`, "tot");
+  });
+  $("fileMau").onclick = (e) => lam(e.target, "tinHs", () => xuatExcel([{ ten: "Danh sách lớp", rong: [6, 30, 10], cot: ["STT", "Họ và tên", "Lớp"], hang: [[1, "Nguyễn Văn An", "7A"], [2, "Trần Thị Bình", "7A"]] }], "Mẫu danh sách lớp"));
+  const maLoc = () => hs.filter((h) => !$("mLop").value || h.lop === $("mLop").value);
+  function veMa() {
+    const ds = maLoc(), chu = tq.vai === "chu", trong = hs.filter((h) => !h.ten && !h.khoa).length;
+    $("soMa").textContent = `${ds.length} mã. Còn ${trong} mã trống chưa ghi tên.`;
+    $("bangMa").innerHTML = ds.length ? `<tr><th>Họ tên</th><th>Lớp</th><th>Mã</th><th>Tình trạng</th><th></th></tr>` + ds.slice(0, 500).map((h) => `<tr><td>${esc(h.ten || "Chưa ghi tên")}</td><td>${esc(h.lop)}</td><td class="ma">${esc(h.ma)}</td><td>${h.khoa ? '<span class="nhan xau">Đang khóa</span>' : h.daDung ? `<span class="nhan tot">Đã vào app</span>` : '<span class="nhan">Chưa dùng</span>'}${h.han ? ` <span class="nho">đến ${esc(h.han)}</span>` : ""}</td><td class="ma">${chu ? `<button class="nut nhe" type="button" data-hs="${esc(h.ma)}" data-muc="${h.khoa ? "mo" : "khoa"}">${h.khoa ? "Mở lại" : "Khóa"}</button> ${h.daDung ? `<button class="nut nhe" type="button" data-hs="${esc(h.ma)}" data-muc="go_may">Gỡ máy</button>` : ""}` : ""}</td></tr>`).join("") : "<tr><td>Chưa có mã nào.</td></tr>";
+  }
+  $("mLop").addEventListener("change", veMa);
+  $("taiMa").onclick = (e) => lam(e.target, "tinHs", () => { const ds = maLoc(); if (!ds.length) throw new Error("Chưa có mã nào để tải."); return xuatExcel([{ ten: "Mã học sinh", rong: [6, 30, 10, 20, 46], cot: ["STT", "Họ và tên", "Lớp", "Mã", "Link app"], hang: ds.map((h, i) => [i + 1, h.ten, h.lop, h.ma, trangHs()]) }], "Mã học sinh" + ($("mLop").value ? " lớp " + $("mLop").value : "")); });
+  $("chepMa").onclick = async (e) => { const ds = maLoc().filter((h) => h.ten); if (!ds.length) return bao("tinHs", "Chưa có mã nào ghi tên để chép.", "xau"); const ok = await chep(`Link nộp bài nói: ${trangHs()}\nMã của từng bạn, mỗi mã dùng trên một máy:\n` + ds.map((h) => `${h.ten} (${h.lop}): ${h.ma}`).join("\n")); e.target.textContent = ok ? "Đã chép" : "Máy không cho chép"; setTimeout(() => { e.target.textContent = "Chép tin gửi Zalo"; }, 2500); };
+  $("capMa").onclick = (e) => lam(e.target, "tinHs", async () => { const d = await goi("qt_tao_ma", { khoi: $("cKhoi").value, so: $("cSo").value, han: $("cHan").value, maGv: $("hGv").value }, 90); hs = d.ds; veMa(); bao("tinHs", `Đã cấp ${d.moi.length} mã trống khối ${$("cKhoi").value}.`, "tot"); });
+
+  // ===================== GIAO BÀI, CHỮ CHẠY =====================
+  $("gTao").onclick = async () => { const cd = $("gCd").value.trim(), de = $("gDe").value.replace(/\s+/g, " ").trim(); if (!cd) return bao("tinGiao", "Thầy cô ghi chủ đề của bài nói.", "xau"); const q = new URLSearchParams({ cd }); if (de) q.set("de", de); $("gUrl").value = trangHs() + "?" + q; $("gRa").hidden = false; bao("tinGiao", await chep($("gUrl").value) ? "Đã chép link, thầy cô dán vào nhóm lớp." : "Thầy cô chép link ở trên.", "tot"); };
+  $("luuChu").onclick = (e) => lam(e.target, "tinChu", async () => { const d = await goi("gv_chu", { chu: $("chuChay").value }); tq.chu = d.chu; bao("tinChu", "Đã lưu. Học sinh mở lại trang là thấy dòng mới.", "tot"); });
+
+  // ===================== KHÓA AI =====================
+  const khoiO = (id, chon) => { $(id).innerHTML = [6, 7, 8, 9].map((k) => `<label><input type="checkbox" value="${k}" ${chon.includes(k) ? "checked" : ""}> Khối ${k}</label>`).join(""); };
+  const khoiDoc = (id) => [...$(id).querySelectorAll("input:checked")].map((i) => Number(i.value));
+  function veKhoa() {
+    $("dsKhoa").innerHTML = tq.khoa.length ? tq.khoa.map((k, i) => `<div class="khoa"><div class="dau-khoa"><h3>${i + 1}. ${esc(k.ten)}</h3><span class="nhan ${k.bat ? "tot" : "xau"}">${k.bat ? "Đang bật" : "Đang tắt"}</span></div>
+      <p class="nho" style="margin-top:6px">Khóa kết thúc bằng ${esc(k.duoi)}. ${k.nghe ? `Nghe: ${esc(k.nghe)}. ` : ""}${k.cham ? `Chấm: ${esc(k.cham)}. ` : ""}Dùng cho khối ${k.khoi.join(", ")}.</p><p class="nho" data-ket="${k.hang}"></p>
+      <div class="hang"><button class="nut nhe" type="button" data-thu="${k.hang}">Thử khóa</button><button class="nut nhe" type="button" data-sua="${k.hang}">Sửa</button>${i ? `<button class="nut nhe" type="button" data-len="${k.hang}">Dùng trước</button>` : ""}<button class="nut nhe do" type="button" data-bo="${k.hang}">Gỡ khóa</button></div></div>`).join("") : `<p class="tin${tq.khoaChu ? "" : " xau"}">${tq.khoaChu ? "Thầy cô chưa gắn khóa riêng, app đang dùng khóa của quản trị." : "Chưa có khóa nào, nên bài nộp chưa được chấm. Gắn khóa đầu tiên ở khung bên dưới."}</p>`;
+    if (!$("kHang").options.length) { $("kHang").innerHTML = tq.hang.map((h) => `<option value="${h.hang}">${esc(h.ten)}</option>`).join(""); chonHang(); }
+  }
+  function chonHang(k) {
+    const h = tq.hang.find((x) => x.hang === $("kHang").value); k = k || tq.khoa.find((x) => x.hang === h.hang);
+    $("kGhi").textContent = GHI_HANG[h.hang]; $("oTk").hidden = h.hang !== "cloudflare"; $("oGoc").hidden = h.hang !== "khac"; $("oNghe").hidden = h.hang === "claude";
+    $("kTk").value = k && k.taiKhoan || ""; $("kGoc").value = k && k.goc || ""; $("kKhoa").value = ""; $("kKhoa").placeholder = k ? `Để trống là giữ khóa đang dùng (…${k.duoi})` : "Dán khóa vào đây";
+    $("kNghe").value = k ? k.nghe : h.nghe; $("kCham").value = k ? k.cham : h.cham; khoiO("kKhoi", k ? k.khoi : h.khoi); $("kBat").checked = k ? k.bat : true; $("tieuKhoa").textContent = k ? "Sửa khóa " + h.ten : "Gắn khóa mới";
+  }
+  $("kHang").addEventListener("change", () => chonHang());
+  function tiengThu() { // 1 giây âm thanh trống, đủ để biết khóa có gọi được phần nghe không
+    const b = new Uint8Array(44 + 32000), d = new DataView(b.buffer), c = (o, s) => [...s].forEach((x, i) => { b[o + i] = x.charCodeAt(0); });
+    c(0, "RIFF"); d.setUint32(4, 32036, true); c(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 32000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); c(36, "data"); d.setUint32(40, 32000, true);
+    let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s);
+  }
+  async function thu(hang) {
+    const o = document.querySelector(`[data-ket="${hang}"]`); o.textContent = "Đang thử, mất khoảng nửa phút.";
+    try { const d = await goi("qt_thu_khoa", { hang, data: tiengThu() }, 180); o.innerHTML = [d.nghe && (d.nghe.tot ? "Phần nghe chạy tốt." : "Phần nghe lỗi: " + d.nghe.loi), d.cham && (d.cham.tot ? `Phần chấm chạy tốt, bài mẫu được ${so(d.cham.diem)} điểm sau ${so(d.cham.giay)} giây.` : "Phần chấm lỗi: " + d.cham.loi)].filter(Boolean).map((t) => `<span class="nhan ${/lỗi:/.test(t) ? "xau" : "tot"}" style="display:inline-block;margin:4px 6px 0 0">${esc(t)}</span>`).join(""); }
+    catch (e) { o.textContent = e.message; }
+  }
+  $("donKhoa").addEventListener("submit", (e) => { e.preventDefault(); lam($("luuKhoa"), "tinKhoa", async () => {
+    const hang = $("kHang").value;
+    nhan(await goi("qt_luu_khoa", { hang, khoa: $("kKhoa").value.trim(), taiKhoan: $("kTk").value, goc: $("kGoc").value, nghe: $("kNghe").value, cham: $("kCham").value, khoi: khoiDoc("kKhoi"), bat: $("kBat").checked }));
+    chonHang(); bao("tinKhoa", "Đã lưu khóa.", "tot"); $("tinKhoa").scrollIntoView({ block: "center" }); await thu(hang);
+  }); });
+  $("luuToiDa").onclick = (e) => lam(e.target, "tinKhoa", async () => { nhan(await goi("qt_toi_da", { so: $("toiDa").value })); bao("tinKhoa", "Đã lưu giới hạn.", "tot"); });
+
+  // ===================== HƯỚNG DẪN CHẤM =====================
+  function veHd() {
+    $("dangDung").textContent = "Đang dùng: " + tq.dangDung.map((d) => `khối ${d.khoi} theo bản "${d.ten}"`).join(", ") + ".";
+    $("dsHd").innerHTML = tq.hd.map((h) => `<div class="khoa"><div class="dau-khoa"><h3>${esc(h.ten)}</h3><span class="nhan ${h.dung ? "tot" : ""}">${h.dung ? "Đang dùng" : "Đang tắt"}</span></div><p class="nho" style="margin-top:6px">${h.khoi.length ? "Khối " + h.khoi.join(", ") : "Mọi khối"}. Tỉ lệ: ${MUC.map(([k, t]) => `${t} ${h.tiLe[k]}%`).join(", ")}. Cập nhật ${esc(h.luc)}.</p>
+      <div class="hang"><button class="nut nhe" type="button" data-hdsua="${esc(h.id)}">Sửa</button><button class="nut nhe" type="button" data-hdbat="${esc(h.id)}">${h.dung ? "Tắt, quay về bản soạn sẵn" : "Dùng bản này"}</button><button class="nut nhe do" type="button" data-hdxoa="${esc(h.id)}">Xóa</button></div></div>`).join("");
+    if (!$("hdTiLe").children.length) moHd(null);
+  }
+  function moHd(h) {
+    suaHd = h ? h.id : ""; $("tieuHd").textContent = h ? "Sửa bản hướng dẫn" : "Tải bản hướng dẫn mới"; $("boSuaHd").hidden = !h;
+    $("hdTen").value = h ? h.ten : ""; $("hdChu").value = h ? h.noiDung : ""; khoiO("hdKhoi", h && h.khoi.length ? h.khoi : [6, 7, 8, 9]);
+    $("hdTiLe").innerHTML = MUC.map(([k, t]) => `<label class="o">${t}<input type="number" min="0" max="100" data-tl="${k}" value="${h ? h.tiLe[k] : 20}"></label>`).join("");
+  }
+  const luuHd = (h) => goi("qt_luu_hd", h, 90);
+  $("luuHd").onclick = (e) => lam(e.target, "tinHd", async () => {
+    const tiLe = {}; document.querySelectorAll("[data-tl]").forEach((i) => { tiLe[i.dataset.tl] = Number(i.value); });
+    const tong = Object.values(tiLe).reduce((a, b) => a + b, 0); if (tong !== 100) throw new Error(`Tỉ lệ điểm cộng lại đang là ${tong}%, cần đúng 100%.`);
+    if (!khoiDoc("hdKhoi").length) throw new Error("Chọn ít nhất một khối.");
+    nhan(await luuHd({ id: suaHd, ten: $("hdTen").value, noiDung: $("hdChu").value, khoi: khoiDoc("hdKhoi"), tiLe, dung: true })); moHd(null); bao("tinHd", "Đã lưu. Bài nộp từ bây giờ được chấm theo bản này.", "tot"); $("tinHd").scrollIntoView({ block: "center" });
+  });
+  $("boSuaHd").onclick = () => moHd(null);
+  $("hdMau").onclick = () => taiVe(new Blob(["\ufeff" + tq.hdGoc.replace(/\n/g, "\r\n")], { type: "text/plain;charset=utf-8" }), "Hướng dẫn chấm New Tran.txt");
+  async function docDocx(buf) { // file Word là một gói zip, lấy phần chữ trong word/document.xml
+    const d = new DataView(buf), u = new Uint8Array(buf); let e = u.length - 22;
+    while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("zip");
+    let p = d.getUint32(e + 16, true);
+    for (let i = d.getUint16(e + 10, true); i > 0; i--) {
+      const kieu = d.getUint16(p + 10, true), nen = d.getUint32(p + 20, true), nT = d.getUint16(p + 28, true), nX = d.getUint16(p + 30, true), nC = d.getUint16(p + 32, true), o = d.getUint32(p + 42, true);
+      if (new TextDecoder().decode(u.subarray(p + 46, p + 46 + nT)) === "word/document.xml") {
+        const dau = o + 30 + d.getUint16(o + 26, true) + d.getUint16(o + 28, true), phan = u.subarray(dau, dau + nen);
+        const xml = await new Response(kieu ? new Blob([phan]).stream().pipeThrough(new DecompressionStream("deflate-raw")) : phan).text();
+        const doc = new DOMParser().parseFromString(xml, "text/xml"), W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+        return [...doc.getElementsByTagNameNS(W, "p")].map((q) => [...q.getElementsByTagNameNS(W, "*")].map((n) => n.localName === "t" ? n.textContent : n.localName === "tab" ? "\t" : n.localName === "br" ? "\n" : "").join("")).join("\n");
+      }
+      p += 46 + nT + nX + nC;
+    }
+    throw new Error("docx");
+  }
+  async function docPdf(buf) {
+    const pdf = await import("./thu-vien/pdf.min.mjs"); pdf.GlobalWorkerOptions.workerSrc = "thu-vien/pdf.worker.min.mjs";
+    const f = await pdf.getDocument({ data: buf, isEvalSupported: false }).promise; let t = "";
+    for (let i = 1; i <= Math.min(f.numPages, 40); i++) t += (await (await f.getPage(i)).getTextContent()).items.map((x) => x.str + (x.hasEOL ? "\n" : "")).join("") + "\n";
+    return t;
+  }
+  $("hdFile").addEventListener("change", () => lam(null, "tinHd", async () => {
+    const f = $("hdFile").files[0]; if (!f) return; $("hdFile").value = "";
+    if (f.size > 15e6) throw new Error("File nặng quá 15 MB.");
+    bao("tinHd", "Đang đọc file."); let t;
+    try { t = /\.docx$/i.test(f.name) ? await docDocx(await f.arrayBuffer()) : /\.pdf$/i.test(f.name) ? await docPdf(await f.arrayBuffer()) : /\.(txt|md)$/i.test(f.name) ? await f.text() : null; } catch (e) { console.log(e); throw new Error("Không đọc được file này. Thầy cô mở file, chép nội dung rồi dán vào ô bên dưới."); }
+    if (t === null) throw new Error("Chỉ nhận file .docx, .pdf hoặc .txt. File .doc cũ thì lưu lại thành .docx.");
+    t = t.replace(/^\ufeff/, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (t.length < 30) throw new Error("File này không có chữ để đọc, có thể là ảnh chụp. Thầy cô gõ hoặc dán nội dung vào ô bên dưới.");
+    $("hdChu").value = t.slice(0, 20000); if (!$("hdTen").value) $("hdTen").value = f.name.replace(/\.\w+$/, "").slice(0, 80);
+    bao("tinHd", `Đã đọc ${t.length.toLocaleString("vi-VN")} ký tự${t.length > 20000 ? ", chỉ lấy 20.000 ký tự đầu" : ""}. Thầy cô xem lại nội dung, chọn khối và tỉ lệ điểm rồi bấm Lưu.`, t.length > 20000 ? "xau" : "tot");
+  }));
+
+  // ===================== GIÁO VIÊN =====================
+  $("themGv").onclick = (e) => lam(e.target, "tinGv", async () => { const d = await goi("qt_them_gv", { ten: $("gvTen").value }); nhan(d); $("gvTen").value = ""; bao("tinGv", `Đã thêm. Mã giáo viên: ${d.moi}. Gửi mã này cho riêng giáo viên đó, rồi cấp mã học sinh cho họ ở mục Danh sách lớp.`, "tot"); });
+  $("bangGv").addEventListener("change", (e) => { const d = e.target.dataset; if (d.gv) lam(e.target, "tinGv", async () => { try { nhan(await goi("qt_sua_gv", { maGv: d.gv, muc: d.muc, co: e.target.checked })); bao("tinGv", "Đã lưu quyền.", "tot"); } catch (x) { e.target.checked = !e.target.checked; throw x; } }); });
+
+  document.addEventListener("click", async (e) => {
+    const n = e.target.closest("button"); if (!n) return; const d = n.dataset;
+    if ("dong" in d) $("hopBai").close();
+    else if (d.bai) moBai(d.bai);
+    else if (d.chep) { n.textContent = await chep(d.chep) ? "Đã chép" : d.chep; }
+    else if (d.hs) { if (d.muc === "mo" || confirm(d.muc === "khoa" ? "Khóa mã này? Học sinh sẽ không vào app được cho tới khi mở lại." : "Gỡ máy khỏi mã này để học sinh nhập lại trên máy mới?")) lam(n, "tinHs", async () => { hs = (await goi("qt_sua_ma", { maHs: d.hs, muc: d.muc })).ds; veMa(); }); }
+    else if (d.thu) lam(n, "tinKhoa", () => thu(d.thu));
+    else if (d.sua) { $("kHang").value = d.sua; chonHang(); $("oThemKhoa").scrollIntoView({ behavior: "smooth" }); }
+    else if (d.len) lam(n, "tinKhoa", async () => nhan(await goi("qt_len_khoa", { hang: d.len })));
+    else if (d.bo) { if (confirm("Gỡ khóa này khỏi app?")) lam(n, "tinKhoa", async () => { nhan(await goi("qt_xoa_khoa", { hang: d.bo })); chonHang(); bao("tinKhoa", "Đã gỡ khóa.", "tot"); }); }
+    else if (d.hdsua) { moHd(tq.hd.find((h) => h.id === d.hdsua)); $("oHd").scrollIntoView({ behavior: "smooth" }); }
+    else if (d.hdbat) lam(n, "tinHd", async () => { const h = tq.hd.find((x) => x.id === d.hdbat); nhan(await luuHd({ ...h, dung: !h.dung })); });
+    else if (d.hdxoa) { if (confirm("Xóa bản hướng dẫn này?")) lam(n, "tinHd", async () => nhan(await goi("qt_xoa_hd", { id: d.hdxoa }))); }
+  });
+
+  $("chan").textContent = `© ${new Date().getFullYear()} New Tran. Giữ mọi quyền.`;
+  if (ma) { $("nutVao").disabled = true; vao().finally(() => { $("nutVao").disabled = false; }); }
+})();
+</script>
+</body>
+</html>
