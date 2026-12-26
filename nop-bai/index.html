@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Nộp bài nói tiếng Anh</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gửi file ghi âm bài nói, xem điểm và lỗi cần sửa ngay trên điện thoại.">
+<meta name="theme-color" content="#3f2a8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nộp bài nói">
+<meta property="og:title" content="Nộp bài nói tiếng Anh">
+<meta property="og:description" content="Gửi file ghi âm, xem điểm và lỗi cần sửa sau ít phút.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://newtranxp.github.io/NewTran-G7/nop-bai/anh-gioi-thieu.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* Tờ giấy kiểm tra: học sinh viết mực tím, thầy cô chấm mực đỏ */
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(font/bvp-latin-400.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(font/bvp-latin-600.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url(font/bvp-latin-700.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(font/bvp-vietnamese-400.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(font/bvp-vietnamese-600.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url(font/bvp-vietnamese-700.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303-304, U+308-309, U+323, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Patrick Hand"; font-display: swap; src: url(font/tay-latin.woff2) format("woff2"); }
+@font-face { font-family: "Patrick Hand"; font-display: swap; src: url(font/tay-latin-ext.woff2) format("woff2"); unicode-range: U+100-101, U+104-10F, U+112-127, U+12A-130; }
+@font-face { font-family: "Patrick Hand"; font-display: swap; src: url(font/tay-vietnamese.woff2) format("woff2"); unicode-range: U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301, U+303, U+309, U+323, U+1EA0-1EF9, U+20AB; }
+
+:root {
+  color-scheme: light;
+  --muc: #3f2a8c; --muc-dam: #2f1e6e; --do: #cf1f2e; --giay: #ffffff; --ban: #e6e9f4;
+  --ke: #ccd4f0; --chu: #221d3d; --chu-nhat: #5d5879; --dung: #13724a; --nen-dung: #e6f4ec; --nen-do: #fdecec;
+  --tay: "Patrick Hand", "Be Vietnam Pro", cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--ban); color: var(--chu); font: 16px/1.55 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--muc); }
+:focus-visible { outline: 3px solid #1b86e0; outline-offset: 2px; }
+.nho { font-size: 14px; color: var(--chu-nhat); }
+
+/* ---------- Khung app ---------- */
+.dau { background: var(--muc); color: #fff; }
+.dau-trong { max-width: 900px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; display: flex; align-items: center; gap: 12px; }
+.dau h1 { font-size: 19px; line-height: 1.25; font-weight: 700; margin-right: auto; }
+.chay { background: #fff; border-bottom: 1px solid var(--ke); overflow: hidden; white-space: nowrap; padding: 5px 0; }
+.chay span { display: inline-block; padding-left: 100%; font-weight: 700; font-size: 15px; color: var(--do); animation: chay 16s linear infinite; }
+@keyframes chay { to { transform: translateX(-100%); } }
+main { max-width: 640px; margin: 0 auto; padding: 16px 12px calc(96px + env(safe-area-inset-bottom)); }
+main.rong { max-width: 820px; }
+.tab { position: fixed; inset: auto 0 0; z-index: 5; background: #fff; border-top: 1px solid var(--ke); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
+.tab button { flex: 1 1 0; max-width: 260px; min-height: 58px; background: none; border: 0; border-top: 3px solid transparent; color: var(--chu-nhat); font-weight: 600; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tab svg { width: 24px; height: 24px; }
+.tab button[aria-current="page"] { color: var(--muc); border-top-color: var(--muc); }
+@media (min-width: 760px) {
+  .tab { position: static; border: 0; background: none; padding: 0; }
+  .tab button { flex: 0 0 auto; min-height: 44px; padding: 4px 14px; flex-direction: row; gap: 8px; color: #d8d0f5; border-top: 0; border-bottom: 3px solid transparent; font-size: 15px; }
+  .tab button[aria-current="page"] { color: #fff; border-bottom-color: #fff; }
+  main { padding: 28px 16px 48px; }
+}
+
+/* ---------- Tờ giấy ---------- */
+.to { background: var(--giay); border-radius: 4px; box-shadow: 0 1px 0 #c3cae4, 0 10px 24px -16px rgba(47, 30, 110, .55); padding: 18px 16px 20px; }
+.to + .to { margin-top: 14px; }
+@media (min-width: 560px) { .to { padding: 24px 28px 28px; } }
+.dong { display: flex; align-items: baseline; gap: 8px; }
+.dong + .dong, .dong + .dong-chon, .dong-chon + .dong { margin-top: 10px; }
+.dong > span { flex: none; font-weight: 600; }
+.dong input { flex: 1; min-width: 0; border: 0; border-bottom: 2px dotted #8e86b8; border-radius: 0; background: none; padding: 2px 4px 0; font: 24px/1.4 var(--tay); color: var(--muc); }
+.dong input::placeholder { color: #a9a4c4; opacity: 1; }
+.dong input:focus { outline: 0; border-bottom: 2px solid var(--muc); }
+.dong input[aria-invalid="true"] { border-bottom-color: var(--do); }
+.dong input[readonly] { border-bottom-color: transparent; }
+.lop { max-width: 200px; }
+.hai { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; justify-content: space-between; }
+label.o { display: block; margin-top: 14px; font-weight: 600; }
+label.o select, label.o textarea, label.o input { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; background: #fff; border: 1.5px solid #a9a2cf; border-radius: 6px; font-weight: 400; }
+label.o textarea { resize: vertical; min-height: 64px; }
+.de { margin-top: 12px; padding-left: 12px; border-left: 3px solid var(--muc); }
+.loi { color: var(--do); font-size: 15px; margin-top: 6px; }
+.loi:empty, .tin:empty { display: none; }
+/* Giữ sẵn một dòng cho lời nhắc, để nút bên dưới không nhảy chỗ đúng lúc con bấm */
+.nhac { min-height: 30px; padding-top: 6px; } .nhac p { margin: 0; } .nhac .loi:not(:empty) + p { display: none; }
+
+/* ---------- Chọn file, ghi âm ---------- */
+.nhan { margin-top: 18px; }
+.tha { position: relative; border: 2px dashed #8e86b8; border-radius: 6px; padding: 22px 16px; text-align: center; background: linear-gradient(var(--ke) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, var(--ke) 1px, transparent 1px) 0 0 / 24px 100%, #fff; background-position: center; }
+.tha.keo { border-color: var(--muc); border-style: solid; }
+.tha input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.tha:focus-within { outline: 3px solid #1b86e0; outline-offset: 2px; }
+.tha b, .tha small { display: table; margin: 0 auto; background: #fff; padding: 1px 8px; }
+.tha b { font-size: 18px; color: var(--muc); }
+.tha small { font-size: 14px; color: var(--chu-nhat); margin-top: 4px; }
+.tha svg { width: 38px; height: 38px; color: var(--muc); background: #fff; }
+.nut { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 9px 18px; border-radius: 6px; border: 1.5px solid var(--muc); background: #fff; color: var(--muc); font-weight: 600; text-align: center; }
+.nut svg { width: 20px; height: 20px; flex: none; }
+.nut.chinh { background: var(--muc); color: #fff; }
+.nut.chinh:hover { background: var(--muc-dam); }
+.nut.do { border-color: var(--do); color: var(--do); }
+.nut:disabled { opacity: .5; cursor: default; }
+.nut.to-het { width: 100%; }
+.chu-nut { background: none; border: 0; padding: 8px 4px; min-height: 40px; color: var(--muc); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hang { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.song { display: block; width: 100%; height: 96px; background: linear-gradient(var(--ke) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, var(--ke) 1px, transparent 1px) 0 0 / 24px 100%; border: 1px solid var(--ke); border-radius: 4px; }
+.dong-ho { font: 34px/1 var(--tay); color: var(--do); min-width: 78px; }
+.cham-do { width: 14px; height: 14px; border-radius: 50%; background: var(--do); animation: nhay 1s steps(2) infinite; }
+@keyframes nhay { 50% { opacity: .25; } }
+audio { display: block; width: 100%; height: 44px; margin-top: 10px; }
+.tin { margin-top: 12px; padding: 10px 13px; border-radius: 6px; background: #ecebfa; font-size: 15px; }
+.tin.xau { background: var(--nen-do); color: #8e1420; }
+.gui { margin-top: 18px; }
+.chan { margin-top: 18px; text-align: center; }
+.chan p + p { margin-top: 4px; }
+
+/* ---------- Đang chấm ---------- */
+.buoc { list-style: none; margin-top: 14px; }
+.buoc li { display: flex; gap: 10px; align-items: center; padding: 9px 0; color: var(--chu-nhat); }
+.buoc li + li { border-top: 1px solid var(--ke); }
+.buoc i { flex: none; width: 22px; height: 22px; border: 2px solid #b7b0d8; border-radius: 50%; }
+.buoc .lam { color: var(--chu); font-weight: 600; }
+.buoc .lam i { border-color: var(--muc) var(--ke) var(--ke); animation: xoay .9s linear infinite; }
+.buoc .xong { color: var(--chu); }
+.buoc .xong i { border: 0; background: var(--dung) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.buoc .hong i { border-color: var(--do); background: linear-gradient(45deg, transparent 44%, var(--do) 44% 56%, transparent 56%); }
+@keyframes xoay { to { transform: rotate(1turn); } }
+
+/* ---------- Phiếu điểm ---------- */
+.ten { font: 27px/1.25 var(--tay); color: var(--muc); overflow-wrap: anywhere; }
+.phe { display: grid; grid-template-columns: 116px minmax(0, 1fr); border: 1.5px solid var(--muc); margin-top: 14px; }
+.phe > div { padding: 8px 12px 12px; }
+.phe > div + div { border-left: 1.5px solid var(--muc); }
+.phe h3 { font-size: 15px; font-weight: 700; color: var(--muc); }
+.diem { text-align: center; }
+.diem h3 { text-align: center; }
+.diem b { display: block; font: 62px/1.05 var(--tay); color: var(--do); margin-top: 4px; }
+.diem span { font-size: 13px; color: var(--chu-nhat); }
+.loi-phe { font: 21px/1.42 var(--tay); color: var(--do); margin-top: 4px; }
+@media (min-width: 560px) { .phe { grid-template-columns: 150px minmax(0, 1fr); } .diem b { font-size: 78px; } }
+.muc-diem { display: grid; grid-template-columns: auto minmax(40px, 1fr) 34px; gap: 9px 12px; align-items: center; margin-top: 16px; }
+.muc-diem div { height: 8px; background: #e4e1f3; border-radius: 2px; }
+.muc-diem div i { display: block; height: 100%; background: var(--muc); border-radius: 2px; }
+.muc-diem b { text-align: right; font-variant-numeric: tabular-nums; }
+.to h2 { font-size: 19px; line-height: 1.3; font-weight: 700; color: var(--muc); margin-top: 26px; }
+.to h2:first-child { margin-top: 0; }
+.bai { margin-top: 8px; line-height: 34px; background: repeating-linear-gradient(transparent 0 32px, var(--ke) 32px 33px, transparent 33px 34px); overflow-wrap: anywhere; }
+.bai u { text-decoration: line-through; text-decoration-color: var(--do); text-decoration-thickness: 2px; }
+.bai ins { text-decoration: none; font: 20px/1 var(--tay); color: var(--do); }
+.sua { list-style: none; margin-top: 8px; }
+.sua li { padding: 10px 0; }
+.sua li + li { border-top: 1px solid var(--ke); }
+.sua s { color: var(--do); }
+.sua b { color: var(--dung); }
+.sua p { color: var(--chu-nhat); font-size: 15px; margin-top: 2px; }
+.hay { margin-top: 10px; background: var(--nen-dung); padding: 13px 15px; border-radius: 4px; }
+.hay .nho { margin-top: 8px; color: #37564a; }
+.hay .nut { margin-top: 10px; border-color: var(--dung); color: var(--dung); min-height: 42px; }
+.xet { margin-top: 8px; }
+.xet dt { font-weight: 700; margin-top: 12px; }
+.xet dd { margin-top: 2px; }
+.cham { margin: 8px 0 0 20px; }
+.cham li + li { margin-top: 5px; }
+.tu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tu button { background: #fff; border: 1.5px solid #a9a2cf; border-radius: 6px; padding: 8px 12px; min-height: 42px; font-weight: 600; color: var(--muc); }
+.xuat { position: sticky; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 4; margin: 14px -12px 0; padding: 10px 12px; background: var(--ban); display: flex; gap: 10px; }
+.xuat .nut { flex: 1; padding: 9px 10px; }
+@media (min-width: 760px) { .xuat { position: static; margin: 16px 0 0; padding: 0; justify-content: center; } .xuat .nut { flex: 0 1 300px; } }
+
+/* ---------- Danh sách phiếu ---------- */
+.ds { list-style: none; }
+.ds li { display: flex; align-items: center; gap: 4px; }
+.ds li + li { border-top: 1px solid var(--ke); }
+.ds .mo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; background: none; border: 0; padding: 13px 0; text-align: left; }
+.ds .so { flex: none; width: 58px; text-align: center; font: 34px/1 var(--tay); color: var(--do); }
+.ds .so.cho { font: 600 13px/1.25 "Be Vietnam Pro", sans-serif; color: var(--chu-nhat); }
+.ds strong { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+.ds .xoa { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--chu-nhat); }
+.ds .xoa svg { width: 20px; height: 20px; }
+.trong { text-align: center; padding: 26px 8px; }
+.trong .nut { margin-top: 14px; }
+
+dialog { border: 0; padding: 0; border-radius: 6px; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--chu); }
+dialog::backdrop { background: rgba(34, 29, 61, .6); }
+.hop { padding: 20px 18px; }
+.hop h2 { font-size: 19px; color: var(--muc); }
+.hop img { display: block; width: 100%; height: auto; margin-top: 12px; border: 1px solid var(--ke); }
+.hop .hang { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .chay { white-space: normal; text-align: center; } .chay span { animation: none; padding: 0 12px; }
+  .cham-do, .buoc .lam i { animation: none; }
+}
+</style>
+</head>
+<body>
+<header class="dau"><div class="dau-trong">
+  <h1>Nộp bài nói tiếng Anh</h1>
+  <nav class="tab" aria-label="Các mục">
+    <button type="button" data-di="nop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>Nộp bài</button>
+    <button type="button" data-di="ds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 13l2.2 2.2L15.5 11"/></svg>Phiếu điểm</button>
+  </nav>
+</div></header>
+<div class="chay"><span>★ Mr. Tân Trần Ngọc – Xuân Phú lower secondary school ★</span></div>
+
+<main id="khung">
+  <!-- ===== Nộp bài ===== -->
+  <section id="v-nop">
+    <p class="tin" id="tinZalo" style="margin:0 0 12px" hidden>Con đang mở trong Zalo. Nếu không chọn được file hoặc không lưu được ảnh, con bấm dấu ba chấm ở góc trên rồi chọn <b>Mở bằng trình duyệt</b>.</p>
+    <form class="to" id="don" novalidate>
+      <div class="hai">
+        <label class="dong" style="flex:1 1 300px"><span>Họ và tên</span><input id="ten" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="60" placeholder="Nguyễn Văn An" aria-describedby="loiTen"></label>
+        <label class="dong lop"><span>Lớp</span><input id="lop" autocomplete="off" autocapitalize="characters" enterkeyhint="done" maxlength="10" placeholder="7A" aria-describedby="loiTen"></label>
+      </div>
+      <div class="nhac"><p class="loi" id="loiTen" role="alert"></p><p class="nho" id="conLan" hidden></p></div>
+
+      <div id="oChuDe">
+        <label class="o">Chủ đề<select id="chuDe"><option value="">Ghi lớp trước để hiện chủ đề</option></select></label>
+        <div id="oKhac" hidden>
+          <label class="o">Tên chủ đề<input id="tenKhac" maxlength="70" placeholder="My favourite teacher"></label>
+          <label class="o">Câu hỏi hoặc đề bài thầy cô giao<textarea id="deKhac" maxlength="280" rows="2" placeholder="Describe your favourite teacher."></textarea></label>
+        </div>
+      </div>
+      <p class="de" id="de" hidden></p>
+      <p class="loi" id="loiChuDe" role="alert"></p>
+
+      <div class="nhan">
+        <div id="chuaCo">
+          <div class="tha" id="tha">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+            <b>Chọn file ghi âm</b><small>m4a, mp3, aac, wav, dài tối đa 12 phút</small>
+            <input type="file" id="file" aria-label="Chọn file ghi âm" accept="audio/*,video/mp4,video/quicktime,video/webm,.m4a,.mp3,.aac,.wav,.ogg,.opus,.oga,.webm,.flac,.amr,.3gp,.mp4,.mov">
+          </div>
+          <p style="text-align:center;margin-top:8px"><button class="chu-nut" type="button" id="ghi">Chưa có file? Ghi âm ngay tại đây</button></p>
+        </div>
+        <div id="dangGhi" hidden>
+          <canvas class="song" id="songGhi" height="96"></canvas>
+          <div class="hang" style="margin-top:12px"><span class="cham-do" aria-hidden="true"></span><span class="dong-ho" id="dongHo">0:00</span>
+            <button class="nut do" type="button" id="dung" style="margin-left:auto">Dừng ghi âm</button></div>
+        </div>
+        <div id="daCo" hidden>
+          <canvas class="song" id="songFile" height="96" role="img" aria-label="Hình sóng âm của bài nói"></canvas>
+          <audio id="ngheFile" controls preload="metadata"></audio>
+          <div class="hang" style="justify-content:space-between;margin-top:4px"><span class="nho" id="taFile"></span><button class="chu-nut" type="button" id="boFile">Chọn file khác</button></div>
+        </div>
+        <p class="tin" id="tinFile" role="status"></p>
+      </div>
+      <div class="gui"><button class="nut chinh to-het" type="submit" id="nop">Nộp bài</button></div>
+      <p class="loi" id="loiNop" role="alert"></p>
+    </form>
+    <div class="chan nho">
+      <p>AI nghe bài để chấm điểm. Bản ghi âm và phiếu lưu trong Drive riêng của thầy cô, không đăng công khai.</p>
+      <p><button class="chu-nut" type="button" id="moTaoLink">Thầy cô tạo link giao bài</button></p>
+    </div>
+  </section>
+
+  <!-- ===== Một phiếu ===== -->
+  <section id="v-phieu" hidden></section>
+
+  <!-- ===== Danh sách ===== -->
+  <section id="v-ds" hidden></section>
+</main>
+
+<dialog id="hopAnh"><div class="hop"><h2>Ảnh phiếu điểm</h2><p style="margin-top:6px">Con nhấn giữ vào ảnh, rồi chọn lưu ảnh hoặc chia sẻ.</p><img id="anhPhieu" alt="Ảnh phiếu điểm"><div class="hang"><button class="nut" type="button" data-dong>Đóng</button></div></div></dialog>
+
+<dialog id="hopLink"><form class="hop" method="dialog" id="donLink">
+  <h2>Tạo link giao bài</h2>
+  <p class="nho" style="margin-top:4px">Học sinh mở link này sẽ thấy sẵn đề, chỉ cần ghi tên và gửi file.</p>
+  <label class="o">Lớp (để trống nếu giao nhiều lớp)<input id="lkLop" maxlength="10" placeholder="7A"></label>
+  <label class="o">Chủ đề<input id="lkCd" maxlength="70" list="dsChuDe" placeholder="Hobbies" required></label>
+  <datalist id="dsChuDe"></datalist>
+  <label class="o">Câu hỏi hoặc đề bài<textarea id="lkDe" maxlength="280" rows="3" placeholder="Please tell me about your hobbies."></textarea></label>
+  <p class="loi" id="lkLoi" role="alert"></p>
+  <label class="o" id="lkRa" hidden>Link giao bài<textarea id="lkUrl" rows="3" readonly></textarea></label>
+  <div class="hang"><button class="nut chinh" type="button" id="lkTao">Tạo và chép link</button><button class="nut" type="button" data-dong>Đóng</button></div>
+</form></dialog>
+
+<script>
+"use strict";
+(() => {
+  // Dùng chung máy chấm và hộp nhận bài với các app luyện nói lớp 6, 7, 8, 9
+  const MAY_CHAM = "https://newtran-cham-diem.anhb7740.workers.dev";
+  const HOP_NHAN_BAI = "https://script.google.com/macros/s/AKfycbzbQCaOE6C-UdxrUhjFAFjSPMj_bt3cQpHPhRai9TqHN42lq1Lyd2NvI8gJPLXNBrnO/exec";
+  const RATE = 16000;
+  const CHAM_TOI_DA = 300;      // giây: máy chấm nghe 5 phút đầu, thầy cô vẫn nhận đủ cả bài
+  const DAI_TOI_DA = 12 * 60;   // giây
+  const NANG_TOI_DA = 80 * 1024 * 1024;
+  const GIU_PHIEU = 30, GIU_TIENG = 6; // mỗi máy giữ 30 phiếu mới nhất, 6 bài mới nhất còn nghe lại được
+  const MUC = [["pronunciation", "Phát âm"], ["fluency", "Trôi chảy"], ["grammar", "Ngữ pháp"], ["vocabulary", "Từ vựng"], ["relevance", "Đúng ý"]];
+  const LOI = {
+    het_lan: "Hôm nay con đã nộp đủ 2 lần, tính cả bài nộp ở app luyện nói. Mai con nộp tiếp nhé.",
+    het_luot: "Hôm nay máy chấm đã hết lượt. Con mở lại trang này sau 7 giờ sáng mai, máy sẽ chấm tiếp bài này, con không phải nộp lại.",
+    ban: "Máy chấm đang đông. Con đợi một phút rồi bấm Chấm lại.",
+    mang: "Mạng yếu nên chưa chấm xong. Bài vẫn còn trong máy, con kiểm tra mạng rồi bấm Chấm lại.",
+    loi: "Máy chấm gặp lỗi. Con bấm Chấm lại, nếu vẫn lỗi thì báo thầy cô.",
+    khong_ro: "Máy không nghe ra câu tiếng Anh nào trong bài này. Con nghe lại file, nói to và gần micro hơn rồi nộp bài mới."
+  };
+  // [chủ đề, nghĩa, câu hỏi], lấy từ các app luyện nói
+  const CHU_DE = {
+    6: [
+      ["My New School", "Ngôi trường mới của em", "Please tell me about your new school."],
+      ["My House", "Ngôi nhà của em", "Please tell me about your house."],
+      ["My Friends", "Những người bạn của em", "Please tell me about your friends."],
+      ["My Neighbourhood", "Khu dân cư của em", "Please tell me about your neighbourhood."],
+      ["Natural Wonders of Viet Nam", "Các kỳ quan thiên nhiên của Việt Nam", "Please tell me about a natural wonder in Viet Nam."],
+      ["Our Tet Holiday", "Kỳ nghỉ Tết của chúng tôi", "Please tell me about your Tet holiday."],
+      ["Television", "Truyền hình", "Please tell me about your TV habits."],
+      ["Sports and Games", "Thể thao và trò chơi", "Please tell me about your favorite sport or game."],
+      ["Cities of the World", "Các thành phố trên thế giới", "Please tell me about a city you know."],
+      ["Our Houses in the Future", "Ngôi nhà tương lai của chúng ta", "Please tell me about your future house."],
+      ["Our Greener World", "Thế giới xanh hơn của chúng ta", "Please tell me about ways to make the world greener."],
+      ["Robots", "Người máy / Rô-bốt", "Please tell me about robots in the future."]
+    ],
+    7: [
+      ["Hobbies", "Sở thích", "Please tell me about your hobbies."],
+      ["Healthy Living", "Sống lành mạnh", "Please tell me about healthy living."],
+      ["Community Service", "Dịch vụ cộng đồng", "Please tell me about community service."],
+      ["Music and Arts", "Âm nhạc và Nghệ thuật", "Please tell me about music and arts in your life."],
+      ["Food and Drink", "Đồ ăn và Đồ uống", "Please tell me about the food and drinks you enjoy."],
+      ["A Visit to a School", "Một chuyến thăm đến một ngôi trường", "Please tell me about a school visit."],
+      ["Traffic", "Giao thông", "Please tell me about traffic in your area."],
+      ["Films", "Phim ảnh", "Please tell me about your favorite film."],
+      ["Festivals Around the World", "Các lễ hội trên thế giới", "Please tell me about a festival you know."],
+      ["Energy Sources", "Các nguồn năng lượng", "Please tell me about different energy sources."],
+      ["Travelling in the Future", "Di chuyển/Đi lại trong tương lai", "Please tell me about future means of transport."],
+      ["English-Speaking Countries", "Các nước nói tiếng Anh", "Please tell me about an English-speaking country you know."]
+    ],
+    8: [
+      ["Leisure Time", "Thời gian rảnh rỗi", "Please tell me about your leisure activities."],
+      ["Life in the Countryside", "Cuộc sống nông thôn", "Please tell me about life in the countryside."],
+      ["Teenagers", "Thanh thiếu niên", "Please tell me about the life of teenagers today."],
+      ["Ethnic Groups", "Các dân tộc", "Please tell me about ethnic groups in Viet Nam."],
+      ["Customs & Traditions", "Phong tục tập quán", "Please tell me about the customs and traditions in your community."],
+      ["Lifestyles", "Lối sống", "Please tell me about different lifestyles today."],
+      ["Environment", "Môi trường", "Please tell me about ways to protect the environment."],
+      ["Shopping", "Mua sắm", "Please tell me about shopping habits among teenagers."],
+      ["Natural Disasters", "Thiên tai", "Please tell me about natural disasters and their effects."],
+      ["Future Communication", "Giao tiếp tương lai", "Please tell me about how people might communicate in the future."],
+      ["Science & Tech", "Khoa học công nghệ", "Please tell me about the importance of science and technology in our lives."],
+      ["Life on Other Planets", "Sự sống hành tinh khác", "Please tell me about life on other planets."]
+    ],
+    9: [
+      ["Unit 1: Local Community (Topic 1: Activity)", "Hoạt động cộng đồng", "Describe a community activity or event in your local area."],
+      ["Unit 1: Local Community (Topic 2: Helper)", "Người giúp đỡ", "Describe your favourite community helper."],
+      ["Unit 2: City Life (Topic 1: Liked Feature)", "Điểm thích ở TP", "Describe a feature of city life that you really like."],
+      ["Unit 2: City Life (Topic 2: Advantages)", "Lợi ích sống ở TP", "Talk about the advantages of living in a city."],
+      ["Unit 2: City Life (Topic 3: Drawbacks)", "Hạn chế sống ở TP", "Talk about the drawbacks of living in a city."],
+      ["Unit 3: Healthy Living (Topic 1: Habit)", "Thói quen lành mạnh", "Talk about a healthy habit that teenagers should develop."],
+      ["Unit 3: Healthy Living (Topic 2: Time Mgmt)", "Quản lý thời gian", "Talk about the ways teenagers should manage their time effectively."],
+      ["Unit 3: Healthy Living (Topic 3: Stress)", "Giảm căng thẳng", "Talk about the ways teenagers can reduce stress."],
+      ["Unit 4: Remembering The Past", "Kỷ niệm quá khứ", "Describe a memorable event from your childhood."],
+      ["Unit 5: Our Experiences", "Trải nghiệm mới", "Describe a new experience you have tried for the first time."],
+      ["Unit 6: VN Lifestyles: Then & Now", "Thay đổi lối sống", "Describe a lifestyle change in Viet Nam over the years."],
+      ["Unit 7: Natural Wonders", "Kỳ quan thiên nhiên", "Describe a natural wonder you would like to visit."],
+      ["Unit 8: Tourism", "Du lịch", "Describe a place you have visited as a tourist."],
+      ["Unit 9: World Englishes", "Các loại tiếng Anh", "Describe a variety of English you find interesting."],
+      ["Unit 10: Planet Earth", "Vấn đề môi trường", "Describe an environmental problem that worries you."],
+      ["Unit 11: Electronic Devices", "Thiết bị điện tử", "Describe an electronic device you use every day."],
+      ["Unit 12: Career Choices", "Lựa chọn nghề nghiệp", "Describe a job you would like to do in the future."]
+    ]
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const nghi = (ms) => new Promise((r) => setTimeout(r, ms));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const vn = (s) => esc(s).replace(/(^|[\s;(])-(?=[a-z])/g, "$1\u2011"); // giữ "-ing", "-s" không bị ngắt dòng
+  const so = (n) => String(n).replace(".", ",");
+  const nua = (n) => Math.round(n * 2) / 2;
+  const phut = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const ngay = (t) => new Date(t).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const gio = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  const trongZalo = /Zalo/i.test(navigator.userAgent);
+  const cham = matchMedia("(pointer: coarse)").matches;
+  const nho = { doc(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, ghi(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  // ===================== KHO TRONG MÁY =====================
+  // Bài đang chấm dở và phiếu đã chấm nằm trong máy học sinh: đóng trang rồi mở lại vẫn còn, và máy tự chấm tiếp
+  const kho = (() => {
+    const tam = new Map(); // trình duyệt không cho lưu thì giữ tạm tới khi đóng trang
+    let mo = null;
+    const db = () => mo = mo || new Promise((ok) => {
+      try {
+        const r = indexedDB.open("newtran-nop-bai", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("bai", { keyPath: "ma" });
+        r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); r.onblocked = () => ok(null);
+      } catch (e) { ok(null); }
+    });
+    const lam = async (kieu, viec) => {
+      const d = await db(); if (!d) return undefined;
+      return new Promise((ok) => {
+        try {
+          const t = d.transaction("bai", kieu), r = viec(t.objectStore("bai"));
+          t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => ok(undefined);
+        } catch (e) { ok(undefined); }
+      });
+    };
+    let daDoc = null;
+    return {
+      nap: () => daDoc = daDoc || lam("readonly", (s) => s.getAll()).then((ds) => { (ds || []).forEach((b) => tam.set(b.ma, b)); }),
+      lay: (ma) => tam.get(ma),
+      ds: () => [...tam.values()].sort((a, b) => b.luc - a.luc),
+      ghi: (b) => { tam.set(b.ma, b); return lam("readwrite", (s) => s.put(b)); },
+      xoa: (ma) => { tam.delete(ma); return lam("readwrite", (s) => s.delete(ma)); }
+    };
+  })();
+  const xong = (b) => !!b.phieu || b.loi === "khong_ro" || b.loi === "het_lan";
+
+  // ===================== ÂM THANH =====================
+  async function giaiMa(buffer) {
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    let ctx;
+    try { ctx = new Ctx(1, 1, RATE); } catch (e) { ctx = new Ctx(1, 1, 44100); }
+    const a = await new Promise((ok, no) => { const p = ctx.decodeAudioData(buffer, ok, no); if (p && p.catch) p.catch(no); });
+    const kenh = a.numberOfChannels, dau = a.getChannelData(0);
+    let mau = dau;
+    if (kenh > 1) { // có máy ghi hai kênh mà một kênh gần như im: trộn lại cho chắc
+      const hai = a.getChannelData(1);
+      mau = new Float32Array(dau.length);
+      for (let i = 0; i < mau.length; i++) mau[i] = (dau[i] + hai[i]) / 2;
+    }
+    if (a.sampleRate === RATE) return mau;
+    const tyLe = a.sampleRate / RATE, ra = new Float32Array(Math.floor(mau.length / tyLe));
+    for (let i = 0; i < ra.length; i++) {
+      const tu = Math.floor(i * tyLe), den = Math.max(tu + 1, Math.floor((i + 1) * tyLe));
+      let t = 0; for (let j = tu; j < den; j++) t += mau[j];
+      ra[i] = t / (den - tu);
+    }
+    return ra;
+  }
+
+  // Tìm những đoạn có tiếng học sinh (cùng cách với app luyện nói). doTo: độ to của từng khung 20ms
+  function timTieng(doTo) {
+    const xep = [...doTo].sort((a, b) => a - b), n = doTo.length;
+    const im = xep[Math.floor((n - 1) * 0.1)] || 0, to = xep[Math.max(0, n - 25)] || 0;
+    const nhe = Math.max(0.003, Math.min(im * 3, to * 0.25), to * 0.05), manh = Math.max(nhe, to * 0.15);
+    const tong = [0];
+    doTo.forEach((v) => tong.push(tong[tong.length - 1] + (v >= manh ? 1 : 0)));
+    const co = new Uint8Array(n);
+    let tieng = 0;
+    for (let i = 0; i < n; i++) if (doTo[i] >= manh && tong[Math.min(n, i + 11)] - tong[Math.max(0, i - 10)] >= 6) { co[i] = 1; tieng++; }
+    const lan = (tu, buoc) => {
+      let cuoi = tu;
+      for (let i = tu + buoc; i >= 0 && i < n && Math.abs(i - tu) <= 75 && Math.abs(i - cuoi) <= 25; i += buoc) if (doTo[i] >= nhe) cuoi = i;
+      return cuoi;
+    };
+    const doan = [];
+    for (let i = 0; i < n; i++) {
+      if (!co[i] || (doan.length && i <= doan[doan.length - 1][1])) continue;
+      let het = i; while (het + 1 < n && co[het + 1]) het++;
+      const a = lan(i, -1), b = lan(het, 1), truoc = doan[doan.length - 1];
+      if (truoc && a - truoc[1] <= 75) truoc[1] = Math.max(truoc[1], b); else doan.push([a, b]);
+    }
+    return { doan, tieng, nghi: Math.max(0, doan.length - 1) };
+  }
+
+  let napLame = null;
+  const taiLame = () => napLame = napLame || new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "lame.js"; s.onload = ok; s.onerror = () => { napLame = null; no(Object.assign(new Error("lame"), { ma: "mang" })); };
+    document.head.appendChild(s);
+  });
+  async function nenMp3(pcm, tienDo) {
+    const enc = new lamejs.Mp3Encoder(1, RATE, 48), ra = [];
+    for (let i = 0, k = 1; i < pcm.length; i += 1152, k++) {
+      ra.push(new Uint8Array(enc.encodeBuffer(pcm.subarray(i, i + 1152))));
+      if (k % 40 === 0) { if (tienDo) tienDo(i / pcm.length); await nghi(0); }
+    }
+    ra.push(new Uint8Array(enc.flush()));
+    return new Uint8Array(await new Blob(ra).arrayBuffer());
+  }
+
+  // File bất kỳ -> MP3 nhẹ, bỏ khoảng im lâu, kèm hình sóng để vẽ
+  async function chuanBi(file, bao) {
+    const loi = (chu) => Object.assign(new Error(chu), { chu });
+    if (file.size > NANG_TOI_DA) throw loi("File nặng quá 80 MB. Con ghi lại bài ngắn hơn, hoặc ghi âm ngay tại đây.");
+    if (!file.size) throw loi("File này trống. Con chọn lại file khác nhé.");
+    bao("Đang mở file...");
+    let mau;
+    try { mau = await giaiMa(await file.arrayBuffer()); } catch (e) {
+      throw loi(`Trình duyệt không mở được file "${file.name || "này"}". Con lưu lại thành m4a hoặc mp3, hoặc ghi âm ngay tại đây.`);
+    }
+    const daiGoc = mau.length / RATE;
+    if (daiGoc > DAI_TOI_DA + 5) throw loi(`Bài dài ${phut(daiGoc)}. Con gửi bài dài tối đa 12 phút nhé.`);
+    const KHUNG = RATE / 50, doTo = [];
+    let dinh = 0;
+    for (let i = 0; i + KHUNG <= mau.length; i += KHUNG) {
+      let t = 0;
+      for (let j = i; j < i + KHUNG; j++) { t += mau[j] * mau[j]; const a = Math.abs(mau[j]); if (a > dinh) dinh = a; }
+      doTo.push(Math.sqrt(t / KHUNG));
+    }
+    const { doan, tieng, nghi: lanNghi } = timTieng(doTo);
+    if (tieng < 50) throw loi("Máy không nghe thấy tiếng nói trong file này. Con mở file nghe thử, rồi chọn lại hoặc ghi âm lại.");
+    const giu = doan.map(([a, b], i) => mau.subarray(Math.max(0, a - (i ? 37 : 12)) * KHUNG, Math.min(mau.length, (b + (i < doan.length - 1 ? 38 : 13)) * KHUNG)));
+    const tang = Math.min(6, 0.9 / dinh), pcm = new Int16Array(giu.reduce((n, p) => n + p.length, 0));
+    let o = 0;
+    for (const p of giu) for (let i = 0; i < p.length; i++) pcm[o++] = Math.max(-1, Math.min(1, p[i] * tang)) * 32767;
+    await taiLame();
+    const cat = Math.min(pcm.length, CHAM_TOI_DA * RATE), tyLe = cat / pcm.length;
+    const dau = await nenMp3(pcm.subarray(0, cat), (x) => bao(`Đang nén file ${Math.round(x * tyLe * 100)}%...`));
+    const sau = cat < pcm.length ? await nenMp3(pcm.subarray(cat), (x) => bao(`Đang nén file ${Math.round((tyLe + x * (1 - tyLe)) * 100)}%...`)) : new Uint8Array(0);
+    const bytes = new Uint8Array(dau.length + sau.length); bytes.set(dau); bytes.set(sau, dau.length);
+    const song = [], COT = 160;
+    for (let i = 0; i < COT; i++) { // hình sóng của cả file gốc
+      const a = Math.floor(i * doTo.length / COT), b = Math.max(a + 1, Math.floor((i + 1) * doTo.length / COT));
+      let m = 0; for (let j = a; j < b && j < doTo.length; j++) m = Math.max(m, doTo[j]);
+      song.push(m);
+    }
+    const cao = Math.max(...song) || 1;
+    return { bytes, denCham: dau.length, giay: pcm.length / RATE, giayCham: cat / RATE, nghi: Math.round(lanNghi * tyLe), song: song.map((v) => Math.round(v / cao * 100) / 100), daiGoc };
+  }
+
+  function veSong(canvas, song, mau = "#3f2a8c") {
+    const w = canvas.clientWidth || 300, h = canvas.clientHeight || 96, z = Math.min(3, devicePixelRatio || 1);
+    canvas.width = w * z; canvas.height = h * z;
+    const c = canvas.getContext("2d");
+    c.scale(z, z); c.fillStyle = mau;
+    const b = w / song.length;
+    song.forEach((v, i) => { const d = Math.max(2, v * (h - 14)); c.fillRect(i * b + b * 0.2, (h - d) / 2, Math.max(1, b * 0.6), d); });
+  }
+
+  // ===================== GỌI MÁY CHẤM, HỘP NHẬN BÀI =====================
+  // Mạng chập chờn thì tự gửi lại, tối đa 3 lần. Gửi trùng không sao: hộp nhận bài nhớ mã bài
+  async function goi(url, body, giay) {
+    for (let lan = 1; ; lan++) {
+      const ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), giay * 1000);
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: ctl.signal });
+        const d = await r.json();
+        if (d.ok) return d;
+        throw Object.assign(new Error(d.loi || d.code || "loi"), { ma: LOI[d.code] ? d.code : "loi" });
+      } catch (e) {
+        const ma = e.ma || "mang";
+        if (lan >= 3 || ma === "het_luot" || ma === "het_lan" || /Chưa có bản ghi âm|Hôm nay đã nhận đủ/.test(e.message)) throw Object.assign(new Error(e.message), { ma });
+        await nghi((ma === "ban" ? 5000 : 1500) * lan);
+      } finally { clearTimeout(hen); }
+    }
+  }
+  const mayCham = (duong, body, giay) => goi(MAY_CHAM + duong, body, giay);
+  const hop = (b, them, giay = 120) => goi(HOP_NHAN_BAI, JSON.stringify({ ma: b.ma, ten: b.ten, lop: b.lop, khoi: b.khoi, chuDe: b.chuDe + " (nộp file)", soCau: 1, tongCau: 1, ...them }), giay);
+  const base64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+
+  // ===================== CHẤM MỘT BÀI =====================
+  const dangChay = new Set();
+  async function chamBai(b) {
+    if (dangChay.has(b.ma) || (xong(b) && b.daGuiPhieu)) return;
+    dangChay.add(b.ma);
+    const lam = () => chamThat(b).catch((e) => { console.log("Chấm bài:", e); }).finally(() => { dangChay.delete(b.ma); hien(b.ma); });
+    let giuSang = null;
+    try { giuSang = await navigator.wakeLock.request("screen"); } catch (e) {}
+    try { // mở hai trang cùng lúc thì chỉ một trang chấm
+      if (navigator.locks) await navigator.locks.request("cham-" + b.ma, { ifAvailable: true }, (k) => k ? lam() : void dangChay.delete(b.ma));
+      else await lam();
+    } finally { if (giuSang) giuSang.release().catch(() => {}); }
+  }
+
+  async function chamThat(b) {
+    if (!xong(b)) b.loi = "";
+    hien(b.ma);
+    // Gửi bản ghi âm về Drive và chấm điểm chạy song song cho đỡ chờ
+    const gui = b.daGui ? null : (async () => {
+      b.loiGui = "";
+      try {
+        const kq = await hop(b, { viec: "ghi_am", loai: "mp3", moc: "Cả bài 0:00", data: base64(b.tieng),
+          cau: [{ n: 6, question: b.de, seconds: b.giayCham, pauses: b.nghi, silent: false, tu: 0, den: b.denCham }] });
+        b.daGui = true; if (typeof kq.con === "number") b.con = kq.con;
+      } catch (e) { b.loiGui = e.ma; if (e.ma === "het_lan") b.loi = "het_lan"; }
+      await kho.ghi(b); hien(b.ma);
+    })();
+    const diem = xong(b) ? null : (async () => {
+      try {
+        if (!b.nghe) {
+          const body = base64(b.tieng.subarray(0, b.denCham));
+          const kq = await mayCham("/nghe?type=mp3&khoi=" + b.khoi, body, 60 + body.length / 20000);
+          b.nghe = { text: kq.text, pronunciation: kq.pronunciation, fluency: kq.fluency };
+          await kho.ghi(b); hien(b.ma);
+        }
+        if (b.nghe.text.split(/\s+/).filter((t) => /[a-z]/i.test(t)).length < 3) { b.loi = "khong_ro"; return; }
+        // Máy chấm hiểu câu 6 là bài nói dài về một chủ đề, đúng với bài nộp bằng file
+        const kq = await mayCham("/cham", JSON.stringify({ khoi: b.khoi, topic: b.chuDe,
+          items: [{ n: 6, question: b.de, text: b.nghe.text, seconds: b.giayCham, pauses: b.nghi, clarity: b.nghe.pronunciation }] }), 150);
+        b.phieu = lamPhieu(b, kq);
+      } catch (e) {
+        if (b.loi !== "het_lan") b.loi = e.ma || "loi";
+        if (b.loi === "het_luot") b.henLai = (Math.floor(Date.now() / 86400000) + 1) * 86400000 + 60000; // 7 giờ sáng Việt Nam
+      }
+    })().finally(async () => { await kho.ghi(b); hien(b.ma); });
+    await Promise.all([gui, diem]);
+    if (b.daGui && !b.daGuiPhieu && (b.phieu || (b.loi === "het_luot" && !b.daBaoHetLuot))) {
+      try {
+        await hop(b, { viec: "phieu", phieu: b.phieu || null, hetLuot: !b.phieu });
+        if (b.phieu) b.daGuiPhieu = true; else b.daBaoHetLuot = true;
+      } catch (e) { if (/Chưa có bản ghi âm/.test(e.message)) b.daGuiPhieu = true; } // máy đã tự làm phiếu cho bài này rồi
+      await kho.ghi(b);
+    }
+    if (b.phieu) { document.title = `Được ${so(b.phieu.total)} điểm, nộp bài nói`; donKho(); }
+  }
+
+  function lamPhieu(b, kq) { // cùng cách tính điểm với app luyện nói
+    const d = { ...kq.scores }, n = b.nghe;
+    if (typeof n.fluency === "number") d.fluency = (n.fluency + d.fluency) / 2;
+    if (typeof n.pronunciation === "number") d.pronunciation = n.pronunciation;
+    const co = MUC.filter(([k]) => typeof d[k] === "number");
+    const a = kq.answers[0] || {};
+    return {
+      total: nua(co.reduce((t, [k]) => t + d[k], 0) / co.length),
+      scores: Object.fromEntries(co.map(([k]) => [k, nua(d[k])])),
+      summary: kq.summary, overview: kq.overview, tips: kq.tips, practice: kq.practice,
+      answers: [{ question: b.de, said: n.text, errors: a.errors || [], comment: a.comment || "", better: a.better || "", better_vi: a.better_vi || "", n: 1 }]
+    };
+  }
+
+  function donKho() { // giữ máy học sinh nhẹ: bỏ tiếng của bài cũ đã gửi, bỏ phiếu quá cũ
+    const da = kho.ds().filter((b) => xong(b) && b.daGui);
+    da.slice(GIU_TIENG).forEach((b) => { if (b.tieng) { b.tieng = null; kho.ghi(b); } });
+    da.slice(GIU_PHIEU).forEach((b) => kho.xoa(b.ma));
+  }
+  function chamTiep() { // bài còn dở từ lần trước
+    kho.ds().filter((b) => b.tieng && !(xong(b) && (b.daGuiPhieu || !b.phieu)) && !(b.henLai > Date.now())).slice(0, 3).forEach((b) => chamBai(b));
+  }
+
+  // ===================== HỌ TÊN, LỚP =====================
+  const thamSo = new URLSearchParams(location.search);
+  const giao = { lop: "", cd: (thamSo.get("cd") || "").trim().slice(0, 70), de: (thamSo.get("de") || "").trim().slice(0, 280) };
+  function docTen(s) {
+    const t = s.normalize("NFC").replace(/\s+/g, " ").trim();
+    if (!t) return { loi: "Con ghi họ và tên trước nhé." };
+    if (!/^[\p{L}\s'.-]+$/u.test(t)) return { loi: "Họ tên chỉ gồm chữ cái, con bỏ số và ký hiệu đi nhé." };
+    if (t.split(" ").length < 2) return { loi: "Con ghi đủ cả họ và tên, ví dụ Nguyễn Văn An." };
+    return { ten: t.toLocaleLowerCase("vi").replace(/(^|[\s'.-])(\p{L})/gu, (_, a, c) => a + c.toLocaleUpperCase("vi")) };
+  }
+  function docLop(s) {
+    const l = s.normalize("NFC").toLocaleUpperCase("vi").replace(/LỚP|\s+/g, "");
+    if (!l) return { loi: "Con ghi lớp của mình, ví dụ 7A." };
+    if (l === "THỬ") return { lop: l, khoi: 7 };
+    if (/^[6-9]$/.test(l)) return { loi: "Con ghi đủ tên lớp, ví dụ " + l + "A." };
+    if (!/^[6-9]([A-ZĐ]{1,3}\d{0,2}|[/.\-]?\d{1,2}[A-Z]?)$/.test(l)) return { loi: "Lớp chưa đúng. Con ghi như 6A, 7B hoặc 8A1." };
+    return { lop: l, khoi: Number(l[0]) };
+  }
+  giao.lop = docLop(thamSo.get("lop") || "").lop || "";
+
+  let khoiDangHien = null;
+  function hienChuDe() {
+    const { khoi } = docLop($("lop").value), chon = $("chuDe");
+    if (giao.cd) return;
+    if (khoi === khoiDangHien) return;
+    khoiDangHien = khoi;
+    chon.innerHTML = khoi ? `<option value="">Chọn chủ đề</option>${CHU_DE[khoi].map(([a, v], i) => `<option value="${i}">${esc(a)} (${esc(v)})</option>`).join("")}<option value="khac">Chủ đề khác</option>` : `<option value="">Ghi lớp trước để hiện chủ đề</option>`;
+    hienDe();
+  }
+  function deBai() { // { chuDe, de }
+    if (giao.cd) return { chuDe: giao.cd, de: giao.de || `Please tell me about: ${giao.cd}.` };
+    const v = $("chuDe").value;
+    if (v === "khac") { const c = $("tenKhac").value.trim(); return c ? { chuDe: c, de: $("deKhac").value.replace(/\s+/g, " ").trim() || `Please tell me about: ${c}.` } : { loi: "Con ghi tên chủ đề của bài nói nhé." }; }
+    const t = v !== "" && khoiDangHien && CHU_DE[khoiDangHien][v];
+    return t ? { chuDe: t[0], de: t[2] } : { loi: "Con chọn chủ đề của bài nói nhé." };
+  }
+  function hienDe() {
+    $("oKhac").hidden = $("chuDe").value !== "khac";
+    const d = deBai(), co = giao.cd ? giao.de : $("chuDe").value !== "khac" && d.de;
+    $("de").hidden = !(giao.cd || co);
+    $("de").innerHTML = giao.cd ? `<b>${esc(giao.cd)}</b>${giao.de ? "<br>" + esc(giao.de) : ""}` : esc(co || "");
+  }
+  const loiO = (id, chu, o) => { $(id).textContent = chu || ""; (o || []).forEach(([el, sai]) => el.setAttribute("aria-invalid", sai ? "true" : "false")); };
+
+  // Mỗi học sinh nộp tối đa 2 lần mỗi ngày. Hộp nhận bài là nơi đếm và chặn, ở đây chỉ hỏi trước để báo sớm
+  let lanHoi = { khoa: "", con: null };
+  async function hoiConLan() {
+    const t = docTen($("ten").value), l = docLop($("lop").value);
+    if (!t.ten || !l.lop) { $("conLan").hidden = true; return null; }
+    const khoa = [new Date().toDateString(), l.lop, t.ten].join("|");
+    if (lanHoi.khoa !== khoa || lanHoi.con === null) {
+      const ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), 9000);
+      let con = null;
+      try {
+        const r = await fetch(HOP_NHAN_BAI, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal,
+          body: JSON.stringify({ ma: "hoi-con-lan", viec: "con_lan", khoi: l.khoi, lop: l.lop, ten: t.ten, chuDe: "Speaking" }) });
+        const d = await r.json();
+        if (d.ok && typeof d.con === "number") con = d.con;
+      } catch (e) { console.log("Chưa hỏi được số lần nộp", e); } finally { clearTimeout(hen); }
+      lanHoi = { khoa, con };
+    }
+    const c = lanHoi.con;
+    $("conLan").hidden = c === null;
+    $("conLan").textContent = c === 0 ? LOI.het_lan : c === null ? "" : `Hôm nay con còn ${c} lần nộp.`;
+    return c;
+  }
+
+  // ===================== CHỌN FILE, GHI ÂM =====================
+  let bai = null, luot = 0, urlNghe = "";
+  const tinFile = (chu, xau) => { $("tinFile").textContent = chu; $("tinFile").classList.toggle("xau", !!xau); };
+  async function nhanFile(file) {
+    if (!file) return;
+    const l = ++luot;
+    bai = { cho: null };
+    loiO("loiNop", "");
+    const viec = chuanBi(file, (chu) => { if (l === luot) tinFile(chu); });
+    bai.cho = viec;
+    viec.catch(() => {});
+    try {
+      const kq = await viec;
+      if (l !== luot) return;
+      bai = kq;
+      if (urlNghe) URL.revokeObjectURL(urlNghe);
+      urlNghe = URL.createObjectURL(new Blob([kq.bytes], { type: "audio/mpeg" }));
+      $("ngheFile").src = urlNghe;
+      $("chuaCo").hidden = true; $("daCo").hidden = false;
+      veSong($("songFile"), kq.song);
+      $("taFile").textContent = `${file.name && !file.tuGhi ? file.name + ", " : "Bài vừa ghi, "}dài ${phut(kq.daiGoc)}`;
+      tinFile(kq.giay > kq.giayCham + 1 ? "Bài hơi dài: máy chấm 5 phút đầu, thầy cô vẫn nghe được cả bài." : kq.giayCham < 15 ? "Bài khá ngắn. Con nói thêm vài câu thì điểm sẽ sát hơn." : "");
+    } catch (e) {
+      if (l !== luot) return;
+      console.log("File:", e);
+      bai = null; $("chuaCo").hidden = false; $("daCo").hidden = true;
+      tinFile(e.chu || (e.ma === "mang" ? "Mạng yếu nên chưa mở được file. Con thử lại nhé." : "Chưa mở được file này. Con chọn file khác hoặc ghi âm ngay tại đây."), true);
+    }
+  }
+  function boFile() { luot++; bai = null; $("file").value = ""; $("ngheFile").removeAttribute("src"); $("chuaCo").hidden = false; $("daCo").hidden = true; tinFile(""); }
+
+  let mayGhi = null;
+  async function batGhi() {
+    if (mayGhi) return;
+    tinFile("");
+    let mic;
+    try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) {
+      return tinFile(trongZalo ? "Zalo không cho ghi âm ở đây. Con bấm dấu ba chấm ở góc trên, chọn Mở bằng trình duyệt rồi ghi âm." : e && e.name === "NotAllowedError" ? "Trình duyệt chưa được dùng micro. Con cho phép micro trong cài đặt trang rồi bấm lại." : "Không mở được micro. Con ghi bằng app Ghi âm của máy rồi chọn file nhé.", true);
+    }
+    const kieu = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } });
+    const rec = new MediaRecorder(mic, kieu ? { mimeType: kieu } : undefined), phan = [], AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC(), doc = ac.createAnalyser(), dem = new Uint8Array(1024);
+    doc.fftSize = 1024; ac.createMediaStreamSource(mic).connect(doc);
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) phan.push(e.data); };
+    rec.onstop = () => {
+      mic.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {}); clearInterval(nhip); mayGhi = null;
+      $("dangGhi").hidden = true; $("chuaCo").hidden = false;
+      const f = new Blob(phan, { type: rec.mimeType || kieu || "" }); f.tuGhi = true;
+      nhanFile(f);
+    };
+    const tu = Date.now(), song = new Array(80).fill(0);
+    $("chuaCo").hidden = true; $("dangGhi").hidden = false; $("dongHo").textContent = "0:00";
+    const nhip = setInterval(() => {
+      doc.getByteTimeDomainData(dem);
+      let m = 0; for (const v of dem) m = Math.max(m, Math.abs(v - 128));
+      song.push(Math.min(1, m / 70)); song.shift();
+      veSong($("songGhi"), song, "#cf1f2e");
+      const s = (Date.now() - tu) / 1000;
+      $("dongHo").textContent = phut(s);
+      if (s >= DAI_TOI_DA) dungGhi();
+    }, 100);
+    mayGhi = rec;
+    rec.start(1000);
+  }
+  function dungGhi() { if (mayGhi && mayGhi.state !== "inactive") mayGhi.stop(); }
+
+  // ===================== NỘP BÀI =====================
+  let dangNop = false;
+  async function nopBai() {
+    if (dangNop) return;
+    if (mayGhi) return loiO("loiNop", "Con bấm Dừng ghi âm trước rồi nộp nhé.");
+    const t = docTen($("ten").value), l = docLop($("lop").value), d = deBai();
+    loiO("loiTen", [t.loi, l.loi].filter(Boolean).join(" "), [[$("ten"), t.loi], [$("lop"), l.loi]]);
+    loiO("loiChuDe", d.loi);
+    if (t.loi) return $("ten").focus();
+    if (l.loi) return $("lop").focus();
+    if (d.loi) return ($("chuDe").value === "khac" ? $("tenKhac") : $("chuDe")).focus();
+    if (!bai) { loiO("loiNop", "Con chọn file ghi âm trước rồi nộp nhé."); return; }
+    loiO("loiNop", "");
+    dangNop = true; $("nop").disabled = true;
+    try {
+      if (bai.cho) { $("nop").textContent = "Đang chuẩn bị file..."; try { await bai.cho; } catch (e) { return; } await nghi(0); }
+      $("nop").textContent = "Đang nộp...";
+      if (await hoiConLan() === 0) return loiO("loiNop", LOI.het_lan);
+      const b = {
+        ma: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12), luc: Date.now(),
+        ten: t.ten, lop: l.lop, khoi: l.khoi, chuDe: d.chuDe, de: d.de.slice(0, 290),
+        tieng: bai.bytes, denCham: bai.denCham, giay: bai.giay, giayCham: bai.giayCham, nghi: bai.nghi, song: bai.song
+      };
+      nho.ghi("nb_ten", b.ten); nho.ghi("nb_lop", b.lop);
+      lanHoi = { khoa: "", con: null };
+      await kho.ghi(b);
+      boFile(); $("ten").value = b.ten; $("lop").value = b.lop;
+      location.hash = "phieu=" + b.ma;
+      chamBai(b).then(hoiConLan);
+    } finally { dangNop = false; $("nop").disabled = false; $("nop").textContent = "Nộp bài"; }
+  }
+
+  // ===================== MÀN HÌNH PHIẾU =====================
+  let dangXem = "", urlPhieu = "";
+  const dongDau = (b) => `<p class="ten">${esc(b.ten)}</p><p class="nho">Lớp ${esc(b.lop)}, ngày ${ngay(b.luc)} lúc ${gio(b.luc)}</p><p style="margin-top:6px"><b>${esc(b.chuDe)}</b></p>`;
+  function hien(ma) { if (dangXem === ma) vePhieu(ma); if (!$("v-ds").hidden) veDs(); }
+
+  function vePhieu(ma) {
+    const b = kho.lay(ma), khung = $("v-phieu");
+    if (!b) { khung.innerHTML = `<div class="to trong"><p>Phiếu này không còn trong máy. Phiếu chỉ lưu trên máy đã nộp bài.</p><button class="nut" type="button" data-di="ds">Xem các phiếu khác</button></div>`; return; }
+    if (b.phieu) return veDiem(b, khung);
+    const chay = dangChay.has(ma), hong = b.loi && !chay;
+    const buoc = [
+      ["Gửi bản ghi âm cho thầy cô", b.daGui ? "xong" : b.loiGui ? "hong" : chay ? "lam" : ""],
+      ["Nghe bài nói", b.nghe ? "xong" : b.loi ? "hong" : chay ? "lam" : ""],
+      ["Chấm điểm và tìm lỗi", b.nghe && b.loi ? "hong" : b.nghe && chay ? "lam" : ""]
+    ];
+    khung.innerHTML = `<div class="to">${dongDau(b)}
+      <canvas class="song" id="songPhieu" height="96" style="margin-top:14px"></canvas>
+      <ol class="buoc">${buoc.map(([t, c]) => `<li class="${c}"><i></i>${t}</li>`).join("")}</ol>
+      ${hong ? `<p class="tin xau">${esc(LOI[b.loi] || LOI.loi)}${b.daGui && b.loi !== "het_lan" ? " Thầy cô đã nhận được bản ghi âm." : ""}</p>
+        ${b.loi === "khong_ro" || b.loi === "het_lan" ? `<button class="nut chinh to-het" type="button" data-di="nop" style="margin-top:14px">Về trang nộp bài</button>` : b.henLai > Date.now() ? "" : `<button class="nut chinh to-het" type="button" data-lai="${esc(ma)}" style="margin-top:14px">Chấm lại</button>`}`
+      : `<p class="tin">Thường xong sau khoảng một phút. Con cứ để trang mở. Lỡ đóng thì mở lại trang này, máy chấm tiếp.</p>`}</div>`;
+    veSong($("songPhieu"), b.song);
+  }
+
+  // Gạch chỗ sai ngay trong lời con nói, viết chữ đúng bên cạnh
+  function danhDau(text, errors) {
+    const cho = [];
+    errors.forEach((e) => {
+      const tu = e.wrong.split(/[^A-Za-z0-9'’]+/).filter(Boolean).map((w) => w.replace(/['’]/g, "['’]"));
+      if (!tu.length) return;
+      const m = new RegExp("(^|[^A-Za-z0-9'’])(" + tu.join("[^A-Za-z0-9'’]+") + ")(?![A-Za-z0-9'’])", "i").exec(text);
+      if (!m) return;
+      const a = m.index + m[1].length, b = a + m[2].length;
+      if (cho.every((s) => b <= s.a || a >= s.b)) cho.push({ a, b, dung: e.right });
+    });
+    let html = "", o = 0;
+    cho.sort((x, y) => x.a - y.a).forEach((s) => { html += esc(text.slice(o, s.a)) + `<u>${esc(text.slice(s.a, s.b))}</u> <ins>${esc(s.dung)}</ins>`; o = s.b; });
+    return html + esc(text.slice(o));
+  }
+  const lanTruoc = (b) => kho.ds().find((x) => x.phieu && x.luc < b.luc && x.ten === b.ten && x.chuDe === b.chuDe);
+
+  function veDiem(b, khung) {
+    const p = b.phieu, a = p.answers[0], truoc = lanTruoc(b), tq = p.overview || {};
+    const xet = [["Nội dung", tq.content], ["Từ vựng", tq.vocabulary], ["Ngữ pháp", tq.grammar], ["Phát âm và độ trôi chảy", tq.pronunciation]].filter(([, v]) => v);
+    if (urlPhieu) URL.revokeObjectURL(urlPhieu);
+    urlPhieu = b.tieng ? URL.createObjectURL(new Blob([b.tieng], { type: "audio/mpeg" })) : "";
+    khung.innerHTML = `
+      ${b.daGui ? "" : dangChay.has(b.ma) ? `<p class="tin" style="margin:0 0 12px">Đang gửi bài cho thầy cô. Con giữ trang mở thêm chút nhé.</p>` : `<p class="tin xau" style="margin:0 0 12px">Thầy cô chưa nhận được bài này. <button class="chu-nut" type="button" data-lai="${esc(b.ma)}">Gửi lại cho thầy cô</button></p>`}
+      <article class="to">${dongDau(b)}
+        <div class="phe">
+          <div class="diem"><h3>Điểm</h3><b>${so(p.total)}</b>${truoc ? `<span>Lần trước ${so(truoc.phieu.total)}</span>` : "<span>trên 10</span>"}</div>
+          <div><h3>Lời phê</h3><p class="loi-phe">${vn(p.summary)}</p></div>
+        </div>
+        <div class="muc-diem">${MUC.filter(([k]) => k in p.scores).map(([k, t]) => `<span>${t}</span><div><i style="width:${p.scores[k] * 10}%"></i></div><b>${so(p.scores[k])}</b>`).join("")}</div>
+        <h2>Bài nói của con</h2>
+        ${urlPhieu ? `<audio controls preload="metadata" src="${urlPhieu}"></audio>` : ""}
+        <p class="nho" style="margin-top:8px">${esc(a.question)}</p>
+        <p class="bai">${danhDau(a.said, a.errors)}</p>
+        ${a.errors.length ? `<h2>Lỗi cần sửa</h2><ul class="sua">${a.errors.map((e) => `<li><s>${esc(e.wrong)}</s> sửa thành <b>${esc(e.right)}</b>${e.why ? `<p>${vn(e.why)}</p>` : ""}</li>`).join("")}</ul>` : ""}
+        ${a.better ? `<h2>Nói hay hơn</h2><div class="hay"><p>${esc(a.better)}</p>${a.better_vi ? `<p class="nho">${vn(a.better_vi)}</p>` : ""}${"speechSynthesis" in window ? `<button class="nut" type="button" data-doc="${esc(a.better)}">Nghe đọc mẫu</button>` : ""}</div>` : ""}
+        ${xet.length ? `<h2>Nhận xét từng phần</h2><dl class="xet">${xet.map(([t, v]) => `<dt>${t}</dt><dd>${vn(v)}</dd>`).join("")}</dl>` : ""}
+        ${p.tips && p.tips.length ? `<h2>Lần sau con nhớ</h2><ul class="cham">${p.tips.map((t) => `<li>${vn(t)}</li>`).join("")}</ul>` : ""}
+        ${p.practice && p.practice.length ? `<h2>Từ nên luyện thêm</h2><p class="nho">Bấm vào từ để nghe.</p><div class="tu">${p.practice.map((t) => `<button type="button" data-doc="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
+        <p class="nho" style="margin-top:22px">Điểm AI để con tham khảo và luyện tập.${typeof b.con === "number" ? (b.con ? ` Hôm nay con còn ${b.con} lần nộp.` : " Hôm nay con đã nộp đủ 2 lần.") : ""}</p>
+      </article>
+      <div class="xuat">
+        <button class="nut chinh" type="button" data-zalo="${esc(b.ma)}">${cham ? "Gửi vào Zalo" : "Chép ảnh để dán vào Zalo"}</button>
+        <button class="nut" type="button" data-tai="${esc(b.ma)}">Tải phiếu về máy</button>
+      </div>
+      <p class="tin" id="tinAnh" role="status"></p>`;
+  }
+
+  function veDs() {
+    const ds = kho.ds(), khung = $("v-ds");
+    if (!ds.length) { khung.innerHTML = `<div class="to trong"><p>Máy này chưa có phiếu điểm nào. Con nộp bài, phiếu sẽ nằm ở đây để xem lại bất cứ lúc nào.</p><button class="nut chinh" type="button" data-di="nop">Nộp bài đầu tiên</button></div>`; return; }
+    khung.innerHTML = `<div class="to"><h2>Phiếu điểm trong máy này</h2><ul class="ds" style="margin-top:8px">${ds.map((b) => `<li>
+      <button class="mo" type="button" data-mo="${esc(b.ma)}">${b.phieu ? `<span class="so">${so(b.phieu.total)}</span>` : `<span class="so cho">${dangChay.has(b.ma) ? "Đang chấm" : "Chưa có điểm"}</span>`}
+        <span style="min-width:0"><strong>${esc(b.chuDe)}</strong><span class="nho">${esc(b.ten)}, lớp ${esc(b.lop)}, ${ngay(b.luc)}</span></span></button>
+      <button class="xoa" type="button" data-xoa="${esc(b.ma)}" aria-label="Xóa phiếu ${esc(b.chuDe)} khỏi máy này"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></li>`).join("")}</ul></div>`;
+  }
+
+  // ===================== ẢNH PHIẾU ĐIỂM =====================
+  // Chia phiếu thành cột như tờ báo để ra một ảnh gần vuông: Zalo thu nhỏ theo cạnh dài nhất nên ảnh gần vuông giữ chữ to nhất
+  function chiaCot(cat, dong, het, rongCot, caoDau) {
+    const moc = [0, ...cat, het], diem = [];
+    moc.forEach((v, i) => { diem.push(v); if (moc[i + 1] - v > 500) diem.push(...dong.filter((r) => r > v + 90 && r < moc[i + 1] - 90)); });
+    const xep = (n, cao) => {
+      const cot = [];
+      for (let i = 0; i < diem.length - 1;) {
+        let j = i;
+        while (j + 1 < diem.length && diem[j + 1] - diem[i] <= cao) j++;
+        if (j === i || cot.length === n) return null;
+        cot.push([diem[i], diem[j]]); i = j;
+      }
+      return cot;
+    };
+    let nhat = null;
+    for (let n = 1; n <= 4; n++) {
+      let a = het / n, b = het;
+      while (b - a > 4) { const g = (a + b) / 2; if (xep(n, g)) b = g; else a = g; }
+      const cot = xep(n, b), canh = Math.max(cot.length * rongCot, caoDau(cot.length) + b);
+      if (!nhat || canh < nhat.canh * 0.97) nhat = { cot, canh, cao: b };
+    }
+    return nhat;
+  }
+
+  function veAnh(b) {
+    const W = 1080, LE = 60, CHU = '"Be Vietnam Pro", system-ui, sans-serif', TAY = '"Patrick Hand", "Be Vietnam Pro", cursive';
+    const MUC_TIM = "#3f2a8c", DO = "#cf1f2e", XANH = "#13724a", NHAT = "#5d5879", DEN = "#221d3d";
+    const p = b.phieu, a = p.answers[0], ctx = document.createElement("canvas").getContext("2d");
+    const o = [], cat = [], dongs = [];
+    let y = 14;
+    // Mỗi dòng gồm các đoạn [nội dung, màu, đậm, gạch bỏ, viết tay], tự xuống hàng khi hết chỗ
+    const dong = (doan, { co = 32, cach = 14, thut = 0, nen } = {}) => {
+      const cao = Math.round(co * 1.45), trai = LE + thut, phai = W - LE - (nen ? 20 : 0), tren = y;
+      let x = trai;
+      dongs.push(y - 6);
+      for (const [text, mau = DEN, dam, gach, tay] of doan) {
+        const font = tay ? `400 ${Math.round(co * 1.18)}px ${TAY}` : `${dam ? 700 : 400} ${co}px ${CHU}`;
+        ctx.font = font;
+        for (const tu of String(text == null ? "" : text).match(/\S*\s*/g)) {
+          const w = ctx.measureText(tu.trimEnd()).width;
+          if (x > trai && x + w > phai) { x = trai; y += cao; dongs.push(y - 6); }
+          o.push({ tu, x, y, font, mau, co, gach, w });
+          x += ctx.measureText(tu).width;
+        }
+      }
+      y += cao + cach;
+      if (nen) o.unshift({ nen, x: trai - 20, y: tren - 14, w: W - LE - trai + 20, h: y - tren - cach + 18 });
+    };
+    const muc = (t) => { y += 22; cat.push(y - 14); dong([[t, MUC_TIM, true]], { co: 38 }); };
+    dong([["Lời phê: ", MUC_TIM, true], [p.summary, DO, false, false, true]], { co: 36, cach: 20 });
+    dong([[MUC.filter(([k]) => k in p.scores).map(([k, t]) => `${t} ${so(p.scores[k])}`).join(", ")]]);
+    muc("Bài nói của con");
+    dong([[a.question, NHAT]], { cach: 8 });
+    dong([[a.said]]);
+    if (a.errors.length) {
+      muc("Lỗi cần sửa");
+      a.errors.forEach((e) => { dong([[e.wrong, DO, false, true], ["  sửa thành  ", NHAT], [e.right, XANH, true]], { cach: 2 }); if (e.why) dong([[e.why, NHAT]], { thut: 24, cach: 16 }); });
+    }
+    if (a.better) { muc("Nói hay hơn"); dong([[a.better]], { cach: 8 }); if (a.better_vi) dong([[a.better_vi, NHAT]], { co: 28 }); }
+    if (p.tips && p.tips.length) { muc("Lần sau con nhớ"); p.tips.forEach((t) => dong([["• " + t]], { cach: 8 })); }
+    if (p.practice && p.practice.length) { muc("Từ nên luyện thêm"); dong([[p.practice.join("; ") + "."]]); }
+    dong([["New Tran English App. AI chấm để con tham khảo và luyện tập.", NHAT]], { co: 25 });
+
+    const COT = W - LE, phong = (n) => 0.75 + n * 0.35, caoDau = (n) => 240 * phong(n), { cot, cao } = chiaCot(cat, dongs, y, COT, caoDau);
+    const z = phong(cot.length), tren = caoDau(cot.length) + 34, rong = cot.length * COT + LE, dai = tren + cao + 30;
+    const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), ty = Math.min(1, Math.sqrt(16e6 / (rong * dai))); // iPhone giới hạn cỡ ảnh
+    canvas.width = Math.floor(rong * ty); canvas.height = Math.floor(dai * ty);
+    c.scale(ty, ty);
+    c.fillStyle = "#fff"; c.fillRect(0, 0, rong, dai);
+    c.textBaseline = "top";
+    cot.forEach(([tu, den], i) => {
+      c.save(); c.beginPath(); c.rect(i * COT, tren, W, den - tu); c.clip(); c.translate(i * COT, tren - tu);
+      o.forEach((d) => {
+        c.fillStyle = d.nen || d.mau;
+        if (d.nen) return c.fillRect(d.x, d.y, d.w, d.h);
+        c.font = d.font; c.fillText(d.tu, d.x, d.y);
+        if (d.gach) c.fillRect(d.x, d.y + d.co * 0.62, d.w, 3);
+      });
+      c.restore();
+      if (i) { c.fillStyle = "#ccd4f0"; c.fillRect(i * COT + LE / 2 - 1, tren, 2, cao); }
+    });
+    // Đầu phiếu: tên và điểm to, để nhìn ảnh nhỏ trong nhóm lớp vẫn thấy
+    const H = caoDau(cot.length), oDiem = 250 * z;
+    c.fillStyle = MUC_TIM; c.fillRect(0, 0, rong, H);
+    c.fillStyle = "#fff"; c.fillRect(rong - oDiem - 22 * z, 22 * z, oDiem, H - 44 * z);
+    c.textBaseline = "alphabetic"; c.textAlign = "center"; c.fillStyle = DO; c.font = `400 ${170 * z}px ${TAY}`;
+    c.fillText(so(p.total), rong - oDiem / 2 - 22 * z, 162 * z, oDiem - 24 * z);
+    c.fillStyle = NHAT; c.font = `600 ${24 * z}px ${CHU}`; c.fillText("trên 10", rong - oDiem / 2 - 22 * z, 200 * z);
+    c.textAlign = "left"; c.fillStyle = "#fff";
+    const cho = rong - oDiem - LE - 60 * z;
+    c.font = `400 ${72 * z}px ${TAY}`; c.fillText(b.ten, LE, 88 * z, cho);
+    c.font = `600 ${32 * z}px ${CHU}`; c.fillText(`Lớp ${b.lop}, ngày ${ngay(b.luc)}`, LE, 142 * z, cho);
+    c.font = `700 ${34 * z}px ${CHU}`; c.fillText(b.chuDe, LE, 196 * z, cho);
+    return canvas;
+  }
+
+  const anhDaVe = new Map();
+  async function fileAnh(b) {
+    if (anhDaVe.has(b.ma)) return anhDaVe.get(b.ma);
+    await Promise.all(["400 32px 'Be Vietnam Pro'", "700 32px 'Be Vietnam Pro'", "600 32px 'Be Vietnam Pro'", "32px 'Patrick Hand'"].map((f) => document.fonts.load(f, "Điểm bài nói 7,5 Lời phê"))).catch(() => {});
+    const blob = await new Promise((ok) => veAnh(b).toBlob(ok, "image/png"));
+    if (!blob) throw new Error("toBlob");
+    const ten = `Phiếu điểm - ${b.ten} - ${b.lop} - ${b.chuDe} - ${ngay(b.luc)}`.replace(/[\\/:*?"<>|\s]+/g, " ");
+    const f = new File([blob], ten + ".png", { type: "image/png" });
+    anhDaVe.set(b.ma, f);
+    return f;
+  }
+  const chiaSeDuoc = (files) => { try { return !!navigator.canShare && navigator.canShare({ files }); } catch (e) { return false; } };
+  async function moHopAnh(f) { // trình duyệt trong Zalo không tải file được: hiện ảnh để nhấn giữ
+    const r = new FileReader();
+    $("anhPhieu").src = await new Promise((ok) => { r.onload = () => ok(r.result); r.readAsDataURL(f); });
+    $("hopAnh").showModal();
+  }
+  async function xuatAnh(ma, zalo, nut) {
+    const b = kho.lay(ma), bao = (t, xau) => { const e = $("tinAnh"); if (e) { e.textContent = t; e.classList.toggle("xau", !!xau); } };
+    if (!b || !b.phieu || nut.disabled) return;
+    nut.disabled = true;
+    try {
+      if (zalo && !cham && navigator.clipboard && window.ClipboardItem) { // máy tính: chép ảnh rồi dán thẳng vào khung chat
+        try { await navigator.clipboard.write([new ClipboardItem({ "image/png": fileAnh(b) })]); return bao("Đã chép ảnh phiếu. Con mở nhóm Zalo, bấm Ctrl+V rồi gửi."); } catch (e) { console.log("Chép ảnh:", e); }
+      }
+      const f = await fileAnh(b), files = [f];
+      const iphone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+      if (trongZalo && !chiaSeDuoc(files)) return await moHopAnh(f);
+      if ((zalo || iphone) && cham && chiaSeDuoc(files)) { // bảng chia sẻ của máy có Zalo, iPhone có thêm "Lưu hình ảnh"
+        try { await navigator.share({ files }); return bao(""); } catch (e) {
+          if (e.name === "AbortError") return;
+          if (e.name === "NotAllowedError") return bao("Ảnh đã sẵn sàng, con bấm nút đó một lần nữa nhé."); // vẽ hơi lâu nên máy đòi bấm lại
+        }
+      }
+      if (zalo && cham) return await moHopAnh(f);
+      const l = document.createElement("a"), u = URL.createObjectURL(f);
+      l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+      bao("Đã lưu ảnh phiếu vào mục Tải xuống.");
+    } catch (e) { console.log("Ảnh phiếu:", e); bao("Máy này chưa tạo được ảnh. Con chụp màn hình giúp thầy cô nhé.", true); }
+    finally { nut.disabled = false; }
+  }
+
+  // ===================== ĐỌC MẪU =====================
+  function docMau(chu) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const g = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+    const v = g.find((x) => /en[-_]GB/i.test(x.lang) && /natural|google|siri/i.test(x.name)) || g.find((x) => /natural|google/i.test(x.name)) || g.find((x) => /en[-_](US|GB)/i.test(x.lang)) || g[0];
+    const u = new SpeechSynthesisUtterance(chu);
+    u.lang = v ? v.lang : "en-US"; if (v) u.voice = v; u.rate = 0.9;
+    speechSynthesis.speak(u);
+  }
+
+  // ===================== CHUYỂN MÀN HÌNH =====================
+  function dieuHuong() {
+    const h = location.hash.slice(1), ma = (h.match(/^phieu=([\w-]+)/) || [])[1], man = ma ? "phieu" : h === "ds" ? "ds" : "nop";
+    ["nop", "phieu", "ds"].forEach((m) => { $("v-" + m).hidden = m !== man; });
+    $("khung").classList.toggle("rong", man === "phieu");
+    document.querySelectorAll(".tab button").forEach((n) => { if (n.dataset.di === (man === "phieu" ? "ds" : man)) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current"); });
+    dangXem = ma || "";
+    if (ma) vePhieu(ma); else if (man === "ds") veDs();
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    scrollTo(0, 0);
+  }
+  addEventListener("hashchange", dieuHuong);
+
+  document.addEventListener("click", async (e) => {
+    const n = e.target.closest("button"); if (!n) return;
+    const d = n.dataset;
+    if (d.di) { if (d.di === "nop") history.replaceState(null, "", location.pathname + location.search + "#nop"), dieuHuong(); else location.hash = d.di; }
+    else if (d.mo) location.hash = "phieu=" + d.mo;
+    else if (d.lai) { const b = kho.lay(d.lai); if (b) chamBai(b); }
+    else if (d.doc) docMau(d.doc);
+    else if (d.zalo) xuatAnh(d.zalo, true, n);
+    else if (d.tai) xuatAnh(d.tai, false, n);
+    else if (d.xoa) { if (confirm("Xóa phiếu này khỏi máy? Bản của thầy cô vẫn còn.")) { await kho.xoa(d.xoa); veDs(); } }
+    else if ("dong" in d) n.closest("dialog").close();
+  });
+
+  // ===================== THẦY CÔ TẠO LINK =====================
+  $("moTaoLink").onclick = () => { $("dsChuDe").innerHTML = Object.values(CHU_DE).flat().map((t) => `<option value="${esc(t[0])}">`).join(""); $("lkRa").hidden = true; $("lkLoi").textContent = ""; $("hopLink").showModal(); };
+  $("lkCd").addEventListener("change", () => { const t = Object.values(CHU_DE).flat().find((x) => x[0] === $("lkCd").value); if (t && !$("lkDe").value.trim()) $("lkDe").value = t[2]; });
+  $("lkTao").onclick = async () => {
+    const cd = $("lkCd").value.trim(), de = $("lkDe").value.replace(/\s+/g, " ").trim(), l = $("lkLop").value.trim() ? docLop($("lkLop").value) : {};
+    $("lkLoi").textContent = l.loi ? "Lớp chưa đúng. Thầy cô ghi như 6A, 7B hoặc 8A1." : cd ? "" : "Thầy cô ghi chủ đề của bài nói.";
+    if ($("lkLoi").textContent) return;
+    const q = new URLSearchParams(); if (l.lop) q.set("lop", l.lop); q.set("cd", cd); if (de) q.set("de", de);
+    $("lkUrl").value = location.origin + location.pathname + "?" + q; $("lkRa").hidden = false;
+    try { await navigator.clipboard.writeText($("lkUrl").value); $("lkTao").textContent = "Đã chép link"; } catch (e) { $("lkUrl").select(); $("lkTao").textContent = "Thầy cô chép link ở trên"; }
+    setTimeout(() => { $("lkTao").textContent = "Tạo và chép link"; }, 2500);
+  };
+  $("donLink").addEventListener("submit", (e) => { e.preventDefault(); $("lkTao").click(); });
+
+  // ===================== GẮN NÚT, KHỞI ĐỘNG =====================
+  $("don").addEventListener("submit", (e) => { e.preventDefault(); nopBai(); });
+  function soatTen() { // rời ô nào cũng soát cả hai, ô còn trống thì chưa nhắc
+    const t = docTen($("ten").value), l = docLop($("lop").value);
+    if (t.ten) $("ten").value = t.ten;
+    if (l.lop) $("lop").value = l.lop;
+    const lt = $("ten").value.trim() ? t.loi : "", ll = $("lop").value.trim() ? l.loi : "";
+    loiO("loiTen", [lt, ll].filter(Boolean).join(" "), [[$("ten"), lt], [$("lop"), ll]]);
+    hienChuDe(); hoiConLan();
+  }
+  $("ten").addEventListener("blur", soatTen);
+  $("lop").addEventListener("input", hienChuDe);
+  $("lop").addEventListener("blur", soatTen);
+  $("ten").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("lop").focus(); } });
+  $("lop").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("lop").blur(); } });
+  $("chuDe").addEventListener("change", () => { loiO("loiChuDe", ""); hienDe(); });
+  $("file").addEventListener("change", () => nhanFile($("file").files[0]));
+  ["dragenter", "dragover"].forEach((t) => $("tha").addEventListener(t, () => $("tha").classList.add("keo")));
+  ["dragleave", "drop"].forEach((t) => $("tha").addEventListener(t, () => $("tha").classList.remove("keo")));
+  $("ghi").onclick = batGhi; $("dung").onclick = dungGhi; $("boFile").onclick = boFile;
+  addEventListener("beforeunload", (e) => { if (mayGhi) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("resize", () => { if (bai && bai.song) veSong($("songFile"), bai.song); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) chamTiep(); });
+  addEventListener("online", chamTiep);
+
+  $("tinZalo").hidden = !trongZalo;
+  $("ten").value = nho.doc("nb_ten"); $("lop").value = giao.lop || nho.doc("nb_lop");
+  if (giao.lop) $("lop").readOnly = true;
+  if (giao.cd) $("oChuDe").hidden = true;
+  hienChuDe(); hienDe();
+  if (!location.hash) hoiConLan();
+  kho.nap().then(() => { dieuHuong(); chamTiep(); });
+
+  // Cài app ra màn hình chính (Android) thì từ app Ghi âm bấm Chia sẻ là gửi thẳng file vào đây
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (thamSo.has("nhan")) (async () => {
+    try {
+      const c = await caches.open("nhan-file"), r = await c.match("file");
+      if (r) { const b = await r.blob(); await c.delete("file"); nhanFile(new File([b], decodeURIComponent(r.headers.get("x-ten") || "") || "File ghi âm", { type: b.type })); }
+    } catch (e) { console.log("Nhận file:", e); }
+    history.replaceState(null, "", location.pathname);
+  })();
+})();
+</script>
+</body>
+</html>
