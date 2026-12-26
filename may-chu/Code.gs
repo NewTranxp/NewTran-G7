@@ -6,7 +6,7 @@
 // Bốn bảng: "Mã kích hoạt" và "Giáo viên" giống sổ mã của Phòng nói (thêm vài cột cuối), "Bài nộp", "Hướng dẫn chấm".
 
 const TEN_THU_MUC = 'New Tran - Bài nói nộp file';
-const TOI_DA_MOI_HS = 2;       // mỗi mã học sinh nộp mấy lần một ngày (mã chủ không giới hạn)
+const TOI_DA_MOI_HS = 1;       // mỗi mã học sinh nộp mấy lần một ngày (mã chủ không giới hạn)
 const TOI_DA_MOI_NGAY = 300;   // cả app nhận tối đa mấy bài một ngày, để tiền AI không vượt dự tính. Quản trị đổi được trong trang quản trị
 const TOI_DA_BYTE = 20 * 1024 * 1024;
 const DOI_TOI_DA = 2;          // học sinh tự đổi máy tối đa mấy lần trong 30 ngày
@@ -102,7 +102,8 @@ const LUAT_KHUNG = [
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Nộp bài nói')
     .addItem('Tạo mã học sinh…', 'taoMa').addItem('Thêm giáo viên…', 'themGv').addItem('Xem mã chủ (quản trị)', 'xemMaChu').addSeparator()
-    .addItem('Gỡ máy khỏi mã đang chọn', 'goMay').addItem('Khóa mã đang chọn', 'khoaMa').addItem('Mở lại mã đang chọn', 'moMa').addToUi();
+    .addItem('Gỡ máy khỏi mã đang chọn', 'goMay').addItem('Khóa mã đang chọn', 'khoaMa').addItem('Mở lại mã đang chọn', 'moMa')
+    .addItem('Cho mã đang chọn nộp lại hôm nay', 'choNopLai').addToUi();
 }
 // Chạy MỘT LẦN trong trình soạn mã để tạo bảng, cấp quyền và bật chấm bù
 function caiDat() {
@@ -292,6 +293,17 @@ function dem_(hs, them) {
   so.hs[hs.ma] = Math.max(0, n); so.tong += them;
   PropertiesService.getScriptProperties().setProperty('nop', JSON.stringify(so));
 }
+function khongRo_(b) { // máy không nghe ra tiếng Anh thì không tính lần nộp, mỗi mã được trả lại một lần một ngày
+  khoaChung_(function () {
+    const x = timBai_(b.ma), so = soLanNop_();
+    if (!x || x.trangThai === 'Không nghe rõ') return;
+    x.sh.getRange(x.hang, 13).setValue('Không nghe rõ'); SpreadsheetApp.flush();
+    so.tra = so.tra || {};
+    if (Utilities.formatDate(new Date(x.luc), 'Asia/Ho_Chi_Minh', 'yyyyMMdd') !== so.ngay || so.tra[x.maHs] || !so.hs[x.maHs]) return;
+    so.hs[x.maHs]--; so.tra[x.maHs] = 1;
+    PropertiesService.getScriptProperties().setProperty('nop', JSON.stringify(so));
+  });
+}
 
 function nop_(bai, hs) {
   const maBai = String(bai.maBai || '');
@@ -477,7 +489,7 @@ const KHUON = khuon_({
 function cham_(b) {
   if (b.d.phieu) return { ok: true, phieu: b.d.phieu };
   if (!b.d.nghe) nghe_(b);
-  if (b.d.nghe.text.split(/\s+/).filter(function (t) { return /[a-z]/i.test(t); }).length < 3) { trangThai_(b, 'Không nghe rõ'); throw new LoiMa('khong_ro'); }
+  if (b.d.nghe.text.split(/\s+/).filter(function (t) { return /[a-z]/i.test(t); }).length < 3) { khongRo_(b); throw new LoiMa('khong_ro'); }
   return motLan_('cham_' + b.ma, function () {
     const gv = gvCua_(b), hd = huongDan_(gv, b.d.khoi);
     const deBai = { grade: b.d.khoi, topic: b.chuDe, question: b.d.de, transcript: b.d.nghe.text, seconds: Math.round(b.d.giay), long_pauses: b.d.nghi, clarity: b.d.nghe.ro === null ? null : Math.round(b.d.nghe.ro * 2) / 2 };
@@ -930,6 +942,13 @@ function tungMa_(viec) {
 function goMay() { tungMa_(goMayHang_); }
 function khoaMa() { tungMa_(function (sh, h) { sh.getRange(h, 4).setValue('Khóa'); }); }
 function moMa() { tungMa_(function (sh, h) { sh.getRange(h, 4).setValue(/^CHU/.test(chuan_(sh.getRange(h, 1).getValue())) ? 'Mọi máy' : 'Mở'); }); }
+function choNopLai() { // con nộp nhầm bài thì thầy cô cho thêm một lần trong hôm nay
+  const ma = [];
+  tungMa_(function (sh, h) { ma.push(chuan_(sh.getRange(h, 1).getValue())); });
+  if (!ma.length) return;
+  khoaChung_(function () { const so = soLanNop_(); ma.forEach(function (m) { delete so.hs[m]; }); PropertiesService.getScriptProperties().setProperty('nop', JSON.stringify(so)); });
+  SpreadsheetApp.getUi().alert('Đã cho ' + ma.length + ' mã nộp lại hôm nay. Học sinh tải lại trang là nộp được.');
+}
 
 // ===================== TIỆN ÍCH =====================
 // Gửi lại do mạng chập chờn thì không làm hai lần: lần sau đợi rồi lấy kết quả của lần trước
