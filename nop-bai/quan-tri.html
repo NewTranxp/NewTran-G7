@@ -137,7 +137,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
 "use strict";
 (() => {
   // © New Tran. Giữ mọi quyền.
-  const MAY_CHU = "/*MAY_CHU*/";
+  const MAY_CHU = "https://script.google.com/macros/s/AKfycbySnoC3sNtlu4BoQHiwGpzv181subtEGcooyWg19rtq4j85_RyyPmVcowsVhwPNNlvT/exec";
   const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
   const so = (n) => n == null ? "" : String(n).replace(".", ","), ngay = (t) => new Date(t).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const nho = { doc(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, ghi(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
