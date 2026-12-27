@@ -1718,6 +1718,7 @@ const NGUOI = {"anna": {"ten": "Cô Anna", "giong": "anna", "noi": "giọng Mỹ
       }
 
       // Cùng cách tính điểm với app lớp 6, 7 và phần chấm bù
+      const lift = (n) => n > 0 ? Math.max(n, Math.round(Math.pow(Math.min(10, n) / 10, 0.6) * 20) / 2) : 0;
       function score(kq, list, spoken) {
         const weighted = (key) => {
           let sum = 0, weight = 0;
@@ -1727,8 +1728,11 @@ const NGUOI = {"anna": {"ten": "Cô Anna", "giong": "anna", "noi": "giọng Mỹ
         const flow = weighted("fluency");
         const all = { ...kq.scores, pronunciation: weighted("pronunciation"), fluency: flow === null ? kq.scores.fluency : (flow + kq.scores.fluency) / 2 };
         const rows = CRITERIA.filter(([k]) => typeof all[k] === "number");
+        // Nới điểm để động viên con (thầy Tân dặn 27/12/2026): càng thấp càng được nâng nhiều, ai nói tốt hơn vẫn điểm cao hơn, lạc đề thì tối đa 5. Mọi app nói dùng chung công thức này
+        const mean = () => half(rows.reduce((s, [k]) => s + all[k], 0) / rows.length), raw = mean(), off = all.relevance <= 3;
+        rows.forEach(([k]) => { all[k] = lift(all[k]); });
         return {
-          total: half(rows.reduce((s, [k]) => s + all[k], 0) / rows.length),
+          total: Math.max(raw, off ? Math.min(5, mean()) : mean()), goc: raw,
           scores: Object.fromEntries(rows.map(([k]) => [k, half(all[k])])),
           summary: kq.summary, overview: kq.overview, tips: kq.tips, practice: kq.practice,
           answers: list.map(noteOf)
