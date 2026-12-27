@@ -551,6 +551,8 @@ function docJson_(s) {
 }
 const gon_ = function (s) { return String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
 const nua_ = function (n) { return Math.round(n * 2) / 2; };
+// Nới điểm để động viên con (thầy Tân dặn 27/12/2026): càng thấp càng được nâng nhiều, ai nói tốt hơn vẫn điểm cao hơn, lạc đề thì tối đa 5. Mọi app nói dùng chung công thức này
+const noiDiem_ = function (n) { return n > 0 ? Math.max(n, Math.round(Math.pow(Math.min(10, n) / 10, 0.6) * 20) / 2) : 0; };
 function lamPhieu_(kq, nghe, deBai, hd, k) {
   const diem = {}, chu = function (s, dai) { return String(s == null ? '' : s).slice(0, dai); }, loi = ' ' + gon_(nghe.text) + ' ';
   if (nghe.ro !== null && nghe.ro !== undefined) diem.pronunciation = nua_(nghe.ro);
@@ -560,10 +562,10 @@ function lamPhieu_(kq, nghe, deBai, hd, k) {
     diem[m] = nua_(Math.max(0, Math.min(10, v)));
   });
   if (typeof nghe.troi === 'number') diem.fluency = nua_((nghe.troi + diem.fluency) / 2); // có máy nghe riêng thì lấy trung bình hai giám khảo
-  let tong = 0, he = 0; // điểm chung tính theo tỉ lệ của bản hướng dẫn, không để AI tự cộng
-  Object.keys(diem).forEach(function (m) { const h = hd.tiLe[m]; tong += diem[m] * h; he += h; });
+  const chung = function () { let tong = 0, he = 0; Object.keys(diem).forEach(function (m) { const h = hd.tiLe[m]; tong += diem[m] * h; he += h; }); return nua_(he ? tong / he : 0); }; // điểm chung tính theo tỉ lệ của bản hướng dẫn, không để AI tự cộng
+  const goc = chung(), lac = diem.relevance <= 3; Object.keys(diem).forEach(function (m) { diem[m] = noiDiem_(diem[m]); });
   return {
-    total: nua_(he ? tong / he : 0), scores: diem, tiLe: MUC.some(function (m) { return hd.tiLe[m] !== hd.tiLe.grammar; }) ? hd.tiLe : undefined,
+    total: Math.max(goc, lac ? Math.min(5, chung()) : chung()), goc: goc, scores: diem, tiLe: MUC.some(function (m) { return hd.tiLe[m] !== hd.tiLe.grammar; }) ? hd.tiLe : undefined,
     summary: chu(kq.summary, 1500),
     overview: ['content', 'vocabulary', 'grammar', 'pronunciation'].reduce(function (o, m) { o[m] = chu(kq.overview && kq.overview[m], 1200); return o; }, {}),
     tips: (kq.tips || []).slice(0, 4).map(function (t) { return chu(t, 400); }), practice: (kq.practice || []).slice(0, 12).map(function (t) { return chu(t, 80); }),
@@ -615,7 +617,7 @@ function vietPhieu_(body, b) {
   const bang = function (hang) { const t = body.appendTable(hang); for (let c = 0; c < hang[0].length; c++) t.getCell(0, c).setBackgroundColor('#ecebfa').editAsText().setBold(true); };
   body.appendParagraph('PHIẾU CHẤM BÀI NÓI').setHeading(H.HEADING1).setAlignment(DocumentApp.HorizontalAlignment.CENTER);
   body.appendParagraph('Học sinh: ' + b.ten + ' | Lớp: ' + b.lop + ' | Chủ đề: ' + b.chuDe).editAsText().setBold(true);
-  dong('Điểm: ', so(p.total) + '/10 (' + MUC.filter(function (m) { return m in p.scores; }).map(function (m) { return TEN_MUC[m] + ' ' + so(p.scores[m]); }).join(', ') + ')');
+  dong('Điểm: ', so(p.total) + '/10 (' + MUC.filter(function (m) { return m in p.scores; }).map(function (m) { return TEN_MUC[m] + ' ' + so(p.scores[m]); }).join(', ') + ')' + (p.goc !== undefined && p.goc !== p.total ? '. Máy chấm gốc ' + so(p.goc) + ', app đã nới để động viên em.' : ''));
   dong('Lời phê: ', p.summary);
   body.appendParagraph('1. Nhận xét từng phần').setHeading(H.HEADING2);
   bang([['Tiêu chí', 'Nhận xét'], ['Nội dung', tq.content || '-'], ['Từ vựng', tq.vocabulary || '-'], ['Ngữ pháp', tq.grammar || '-'], ['Phát âm và độ trôi chảy', tq.pronunciation || '-']]);
