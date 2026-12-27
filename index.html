@@ -2246,6 +2246,7 @@
         }
 
         // ---------- Hiện kết quả ----------
+        const lift = (n) => n > 0 ? Math.max(n, Math.round(Math.pow(Math.min(10, n) / 10, 0.6) * 20) / 2) : 0;
         function render(kq, list, spoken) {
           const weighted = (key) => {
             let sum = 0, weight = 0;
@@ -2264,7 +2265,11 @@
           const half = (n) => Math.round(n * 2) / 2;
           const show = (n) => String(half(n)).replace(".", ",");
           const rows = CRITERIA.filter(([k]) => typeof scores[k] === "number");
-          const total = half(rows.reduce((s, [k]) => s + scores[k], 0) / rows.length);
+          // Nới điểm để động viên con (thầy Tân dặn 27/12/2026): càng thấp càng được nâng nhiều, ai nói tốt hơn vẫn điểm cao hơn, lạc đề thì tối đa 5. Mọi app nói dùng chung công thức này
+          const mean = () => half(rows.reduce((s, [k]) => s + scores[k], 0) / rows.length);
+          const raw = mean(), off = scores.relevance <= 3;
+          rows.forEach(([k]) => { scores[k] = lift(scores[k]); });
+          const total = Math.max(raw, off ? Math.min(5, mean()) : mean());
           const label = total >= 8 ? "Giỏi lắm!" : total >= 6.5 ? "Khá tốt!" : total >= 5 ? "Cố lên nào!" : "Mình luyện thêm nhé!";
           let opened = false;
 
@@ -2303,7 +2308,7 @@
             }).join("")}`;
 
           return { // dùng để làm phiếu chấm gửi thầy cô
-            total, scores: Object.fromEntries(rows.map(([k]) => [k, half(scores[k])])),
+            total, goc: raw, scores: Object.fromEntries(rows.map(([k]) => [k, half(scores[k])])),
             summary: kq.summary, overview: kq.overview, tips: kq.tips, practice: kq.practice,
             answers: list.map(([i, c]) => ({ n: i + 1, question: c.question, said: (c.heard && c.heard.text) || "", ...c.note }))
           };
