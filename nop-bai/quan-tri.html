@@ -54,11 +54,14 @@ dialog { border: 0; padding: 0; border-radius: 6px; width: min(720px, calc(100vw
 audio { width: 100%; margin-top: 10px; } a { color: var(--muc); }
 .muc-giam { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px 14px; border: 1.5px solid var(--ke); border-radius: 6px; cursor: pointer; } .muc-giam:has(:checked) { border-color: var(--muc); background: #f5f4fd; } .muc-giam input { margin-top: 5px; flex: none; } .muc-giam b { display: block; }
 .luu-y { display: block; max-width: 34ch; font-size: 14px; color: #8e1420; } .luu-y.nhe { color: var(--chu-nhat); }
+.ma-moi { display: block; margin-top: 8px; padding: 12px 14px; border: 1.5px dashed var(--muc); border-radius: 6px; font-size: 21px; font-weight: 700; letter-spacing: .5px; text-align: center; overflow-wrap: anywhere; user-select: all; }
+.o-chu { display: flex; align-items: center; gap: 8px; margin-top: 5px; } .o-chu b { flex: none; } .o-chu input { flex: 1; min-width: 0; } label.o .o-chu input { margin-top: 0; }
+.kieu { border: 0; margin: 16px 0 0; padding: 0; } .kieu legend { font-weight: 600; padding: 0; } .kieu label { display: flex; gap: 8px; align-items: center; min-height: 40px; } .kieu input { width: 20px; height: 20px; accent-color: var(--muc); }
 footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0 16px 28px; }
 </style>
 </head>
 <body>
-<header class="dau"><div><h1>Quản trị app nộp bài nói</h1><span id="ai"></span><button type="button" id="ra" hidden>Đăng xuất</button></div></header>
+<header class="dau"><div><h1>Quản trị app nộp bài nói</h1><span id="ai"></span><button type="button" id="doiChu" hidden>Đổi mã chủ</button><button type="button" id="ra" hidden>Đăng xuất</button></div></header>
 <nav id="tab" hidden><div>
   <button type="button" data-tab="diem">Bài nộp và điểm</button><button type="button" data-tab="hs">Danh sách lớp</button><button type="button" data-tab="giao">Bài mẫu phát âm</button>
   <button type="button" data-tab="khoa">Khóa AI</button><button type="button" data-tab="hd">Hướng dẫn chấm</button><button type="button" data-tab="gv">Giáo viên</button>
@@ -138,6 +141,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
 </main>
 <footer id="chan"></footer>
 <dialog id="hopBai"><div class="hop" id="trongHop"></div></dialog>
+<dialog id="hopMa" style="width:min(480px, calc(100vw - 24px))"><div class="hop" id="trongMa"></div></dialog>
 
 <script>
 "use strict";
@@ -165,16 +169,17 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
   const CHU_DE_SACH = ["My New School", "My House", "My Friends", "My Neighbourhood", "Natural Wonders of Viet Nam", "Our Tet Holiday", "Television", "Sports and Games", "Cities of the World", "Our Houses in the Future", "Our Greener World", "Robots", "Hobbies", "Healthy Living", "Community Service", "Music and Arts", "Food and Drink", "A Visit to a School", "Traffic", "Films", "Festivals Around the World", "Energy Sources", "Travelling in the Future", "English-Speaking Countries", "Leisure Time", "Life in the Countryside", "Teenagers", "Ethnic Groups", "Customs & Traditions", "Lifestyles", "Environment", "Shopping", "Natural Disasters", "Future Communication", "Science & Tech", "Life on Other Planets", "Unit 1: Local Community (Topic 1: Activity)", "Unit 1: Local Community (Topic 2: Helper)", "Unit 2: City Life (Topic 1: Liked Feature)", "Unit 2: City Life (Topic 2: Advantages)", "Unit 2: City Life (Topic 3: Drawbacks)", "Unit 3: Healthy Living (Topic 1: Habit)", "Unit 3: Healthy Living (Topic 2: Time Mgmt)", "Unit 3: Healthy Living (Topic 3: Stress)", "Unit 4: Remembering The Past", "Unit 5: Our Experiences", "Unit 6: VN Lifestyles: Then & Now", "Unit 7: Natural Wonders", "Unit 8: Tourism", "Unit 9: World Englishes", "Unit 10: Planet Earth", "Unit 11: Electronic Devices", "Unit 12: Career Choices"];
   let ma = nho.doc("nb_qt"), tq = null, bai = [], hs = [], xem = [], suaHd = "";
 
-  async function goi(viec, them, giay = 60) {
-    const ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), giay * 1000);
+  async function goi(viec, them, giay = 60, maThu = "") { // maThu: hỏi bằng một mã khác, chỉ để biết mã đó dùng được chưa
+    const dung = maThu || ma, ctl = new AbortController(), hen = setTimeout(() => ctl.abort(), giay * 1000);
     let d;
-    try { d = await (await fetch(MAY_CHU, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal, body: JSON.stringify({ viec, ma, may: maMay, ...them }) })).json(); }
-    catch (e) { throw new Error(LOI.mang); } finally { clearTimeout(hen); }
+    try { d = await (await fetch(MAY_CHU, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: ctl.signal, body: JSON.stringify({ viec, ma: dung, may: maMay, ...them }) })).json(); }
+    catch (e) { throw Object.assign(new Error(LOI.mang), { code: "mang" }); } finally { clearTimeout(hen); }
     if (d.ok) return d;
     if (d.code === "thieu_ma") throw new Error(`Còn thiếu ${d.loi} mã trống. Thầy cô nhờ quản trị cấp thêm mã rồi tải lại danh sách.`);
-    throw new Error(LOI[d.code] || d.loi || "Máy chủ gặp lỗi. Thử lại sau một chút.");
+    if (d.code === "sai_ma" && tq && !maThu && dung === ma) hetMa(); // mã đã đổi ở máy khác
+    throw Object.assign(new Error(LOI[d.code] || d.loi || "Máy chủ gặp lỗi. Thử lại sau một chút."), { code: d.code });
   }
-  const bao = (id, chu, kieu) => { const e = $(id); e.textContent = chu || ""; e.className = "tin" + (kieu ? " " + kieu : ""); };
+  const bao = (id, chu, kieu) => { const e = $(id); if (!e) return; e.textContent = chu || ""; e.className = "tin" + (kieu ? " " + kieu : ""); };
   async function lam(nut, tin, viec) { // khóa nút trong lúc chờ, tránh bấm hai lần
     if (nut && nut.disabled) return; if (nut) nut.disabled = true;
     try { await viec(); } catch (e) { console.log(e); bao(tin, e.message, "xau"); } finally { if (nut) nut.disabled = false; }
@@ -194,7 +199,11 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
   function nhan(d) { tq = d; ve(); }
   async function vao() {
     try { nhan(await goi("qt_vao")); if ($("nhoMa").checked || nho.doc("nb_qt")) nho.ghi("nb_qt", ma); mo("diem"); lam(null, "tinDiem", docBai); lam(null, "tinMau", docMau); return true; }
-    catch (e) { tq = null; bao("loiVao", e.message, "xau"); return false; }
+    catch (e) { tq = null; bao("loiVao", e.message, "xau"); if (e.code === "sai_ma" && nho.doc("nb_qt") === ma) { nho.ghi("nb_qt", ""); bao("loiVao", "Mã lưu trên máy này không còn dùng được. Nhập mã mới nhé.", "xau"); } return false; }
+  }
+  function hetMa() { // về trang đăng nhập, chữ đang gõ dở ở các mục vẫn còn
+    tq = null; ma = ""; nho.ghi("nb_qt", ""); $("tab").hidden = $("ra").hidden = $("doiChu").hidden = true; $("ai").textContent = ""; $("ma").value = ""; document.querySelectorAll("dialog[open]").forEach((h) => h.close());
+    mo("vao"); bao("loiVao", "Mã đã đổi. Nhập mã mới để vào tiếp nhé.", "xau");
   }
   $("donVao").addEventListener("submit", (e) => { e.preventDefault(); ma = $("ma").value.trim(); bao("loiVao", ""); lam($("nutVao"), "loiVao", vao); });
   $("ra").onclick = () => { nho.ghi("nb_qt", ""); location.reload(); };
@@ -206,7 +215,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
 
   function ve() {
     const chu = tq.vai === "chu";
-    $("tab").hidden = $("ra").hidden = false; $("ai").textContent = (chu ? "Quản trị: " : "Giáo viên: ") + tq.ten;
+    $("tab").hidden = $("ra").hidden = false; $("doiChu").hidden = !chu; $("ai").textContent = (chu ? "Quản trị: " : "Giáo viên: ") + tq.ten;
     document.querySelectorAll("[data-chu]").forEach((e) => { e.hidden = !chu; }); document.querySelector('[data-tab="gv"]').hidden = !chu;
     document.querySelector('[data-tab="khoa"]').hidden = !tq.ganKhoa; document.querySelector('[data-tab="hd"]').hidden = !tq.doiHd;
     if (document.activeElement !== $("chuChay")) $("chuChay").value = tq.chu;
@@ -216,7 +225,7 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
       const o = tq.gv.map((g) => `<option value="${esc(g.ma)}">${esc(g.ten)}</option>`).join("");
       ["dGv", "hGv"].forEach((i) => { const cu = $(i).value; $(i).innerHTML = o; if (cu) $(i).value = cu; });
       $("toiDa").value = tq.toiDaNgay; $("homNay").textContent = `Hôm nay đã nhận ${tq.homNay} bài. Giới hạn này giúp tiền AI không vượt dự tính.`;
-      $("bangGv").innerHTML = `<tr><th>Giáo viên</th><th>Mã giáo viên</th><th>Đang mở</th><th>Gắn khóa AI</th><th>Đổi hướng dẫn</th><th>Dùng khóa của quản trị</th></tr>` + tq.gv.map((g) => `<tr><td>${esc(g.ten)}</td><td class="ma">${g.laChu ? "Dùng mã chủ" : `${esc(g.ma)} <button class="nut nhe" type="button" data-chep="${esc(g.ma)}">Chép</button>`}</td>${["mo", "ganKhoa", "doiHd", "khoaChu"].map((m) => `<td>${g.laChu ? "Có" : `<input type="checkbox" data-gv="${esc(g.ma)}" data-muc="${m}" ${g[m] ? "checked" : ""} aria-label="${{ mo: "Đang mở", ganKhoa: "Gắn khóa AI", doiHd: "Đổi hướng dẫn", khoaChu: "Dùng khóa của quản trị" }[m]}, ${esc(g.ten)}">`}</td>`).join("")}</tr>`).join("");
+      $("bangGv").innerHTML = `<tr><th>Giáo viên</th><th>Mã giáo viên</th><th>Đang mở</th><th>Gắn khóa AI</th><th>Đổi hướng dẫn</th><th>Dùng khóa của quản trị</th></tr>` + tq.gv.map((g) => `<tr><td>${esc(g.ten)}</td><td class="ma">${g.laChu ? "Dùng mã chủ" : `${esc(g.dn || g.ma)} <button class="nut nhe" type="button" data-chep="${esc(g.dn || g.ma)}">Chép</button> <button class="nut nhe" type="button" data-doigv="${esc(g.ma)}">Đổi mã</button>`}</td>${["mo", "ganKhoa", "doiHd", "khoaChu"].map((m) => `<td>${g.laChu ? "Có" : `<input type="checkbox" data-gv="${esc(g.ma)}" data-muc="${m}" ${g[m] ? "checked" : ""} aria-label="${{ mo: "Đang mở", ganKhoa: "Gắn khóa AI", doiHd: "Đổi hướng dẫn", khoaChu: "Dùng khóa của quản trị" }[m]}, ${esc(g.ten)}">`}</td>`).join("")}</tr>`).join("");
     }
     veKhoa(); veHd();
   }
@@ -455,9 +464,62 @@ footer { text-align: center; font-size: 13px; color: var(--chu-nhat); padding: 0
   $("themGv").onclick = (e) => lam(e.target, "tinGv", async () => { const d = await goi("qt_them_gv", { ten: $("gvTen").value }); nhan(d); $("gvTen").value = ""; bao("tinGv", `Đã thêm. Mã giáo viên: ${d.moi}. Gửi mã này cho riêng giáo viên đó, rồi cấp mã học sinh cho họ ở mục Danh sách lớp.`, "tot"); });
   $("bangGv").addEventListener("change", (e) => { const d = e.target.dataset; if (d.gv) lam(e.target, "tinGv", async () => { try { nhan(await goi("qt_sua_gv", { maGv: d.gv, muc: d.muc, co: e.target.checked })); bao("tinGv", "Đã lưu quyền.", "tot"); } catch (x) { e.target.checked = !e.target.checked; throw x; } }); });
 
+  // ===================== ĐỔI MÃ: chỉ mã chủ làm được =====================
+  const maNgau = () => { // CHU- và 12 chữ số ngẫu nhiên, bỏ những chữ dễ nhìn nhầm
+    const B = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    for (;;) { const t = [...crypto.getRandomValues(new Uint8Array(48))].filter((x) => x < 248).slice(0, 12).map((x) => B[x % 31]).join(""); if (t.length === 12 && /\d/.test(t) && /[A-Z]/.test(t) && new Set(t).size > 4) return "CHU-" + t.match(/.{4}/g).join("-"); }
+  };
+  function soatMaChu(moi) { // giống phần soát ở máy chủ, báo sớm cho khỏi chờ
+    const g = moi.replace(/^CHU-/, "").replace(/-/g, "");
+    if (!/^CHU-[A-Z0-9-]+$/.test(moi)) return "Mã chủ mới chỉ gồm chữ không dấu, số và dấu gạch nối.";
+    if (g.length < 10) return "Sau CHU- cần từ 10 đến 20 chữ và số.";
+    return /[A-Z]/.test(g) && /\d/.test(g) && new Set(g).size > 4 ? "" : "Mã chủ mới cần có cả chữ lẫn số, đừng dùng dãy dễ đoán.";
+  }
+  const moHop = (html) => { $("trongMa").innerHTML = html; if (!$("hopMa").open) $("hopMa").showModal(); };
+  const dangDoi = () => !!$("trongMa").querySelector(".nut.chinh:disabled"); // đang chờ máy chủ thì không đóng hộp, kẻo không biết đã đổi hay chưa
+  $("hopMa").addEventListener("cancel", (e) => { if (dangDoi()) e.preventDefault(); });
+  $("hopMa").addEventListener("close", () => { $("trongMa").innerHTML = ""; }); // không để mã nằm lại trong trang
+  $("doiChu").onclick = () => {
+    moHop(`<h2>Đổi mã chủ</h2><form id="donMaChu" autocomplete="off"><label class="o">Mã chủ đang dùng<input id="mcCu" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="24" required></label>
+      <fieldset class="kieu"><legend>Mã mới</legend><label><input type="radio" name="mcKieu" value="may" checked> Máy tạo mã khó đoán</label><label><input type="radio" name="mcKieu" value="tu"> Tự đặt mã dễ nhớ</label></fieldset>
+      <div id="mcMay"><b class="ma-moi" id="mcMa"></b><div class="hang"><button class="nut nhe" type="button" id="mcChep">Chép mã</button><button class="nut nhe" type="button" id="mcKhac">Tạo mã khác</button></div><p class="nho" style="margin-top:8px">Chép mã này cất đi trước khi bấm Đổi mã chủ.</p></div>
+      <div id="mcTu" hidden><label class="o">Mã tự đặt<span class="o-chu"><b>CHU-</b><input id="mcMoi" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></span></label><label class="o">Gõ lại mã tự đặt<span class="o-chu"><b>CHU-</b><input id="mcLai" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></span></label><p class="nho" style="margin-top:8px">Từ 10 đến 20 chữ không dấu và số, có cả chữ lẫn số. Viết hoa hay thường đều được.</p></div>
+      <p class="tin xau" id="mcLoi" role="alert"></p><p class="nho" style="margin-top:14px">Đổi xong, máy này vẫn vào tiếp. Máy khác đang dùng mã chủ cũ phải nhập mã mới, kể cả trang học sinh và trang gắn khóa AI. Mã học sinh, bài nộp và điểm giữ nguyên. Phòng nói có mã chủ riêng, đổi ở trang quản trị Phòng nói.</p>
+      <div class="hang"><button class="nut chinh" id="mcGui">Đổi mã chủ</button><button class="nut" type="button" data-dong>Để sau</button></div></form>`);
+    let moi = maNgau(); const tu = () => $("donMaChu").elements.mcKieu.value === "tu", hien = () => { $("mcMa").textContent = moi; $("mcMay").hidden = tu(); $("mcTu").hidden = !tu(); };
+    hien(); $("donMaChu").elements.mcKieu.forEach((r) => { r.onchange = hien; }); $("mcKhac").onclick = () => { moi = maNgau(); $("mcChep").textContent = "Chép mã"; hien(); };
+    $("mcChep").onclick = async () => { $("mcChep").textContent = await chep(moi) ? "Đã chép" : "Máy không cho chép, bôi đen mã để chép"; };
+    $("donMaChu").onsubmit = (e) => { e.preventDefault(); bao("mcLoi", "", "xau"); lam($("mcGui"), "mcLoi", async () => {
+      const gon = (s) => s.trim().toUpperCase().replace(/\s+/g, "").replace(/^CHU-?/, ""), cu = $("mcCu").value.trim(), m = tu() ? "CHU-" + gon($("mcMoi").value) : moi;
+      if (tu()) { const l = soatMaChu(m) || (m !== "CHU-" + gon($("mcLai").value) ? "Hai ô mã tự đặt chưa giống nhau." : ""); if (l) throw new Error(l); }
+      await doiChu(cu, m);
+    }); };
+  };
+  async function doiChu(cu, moi) {
+    const ma0 = ma; let r;
+    try { r = await goi("qt_doi_chu", { cu, moi }); }
+    catch (e) { // rớt mạng giữa chừng: hỏi lại bằng mã mới để biết đã đổi hay chưa
+      if (e.code !== "mang") throw e;
+      try { r = await goi("qt_vao", {}, 60, moi); } catch (x) { throw new Error(x.code === "sai_ma" ? "Chưa đổi được vì mạng bị ngắt. Mã cũ vẫn dùng được, bấm Đổi mã chủ lần nữa nhé." : "Mạng bị ngắt nên chưa biết đã đổi hay chưa. Cất cả hai mã, lát nữa thử mã mới trước."); }
+    }
+    ma = moi; if (nho.doc("nb_qt")) nho.ghi("nb_qt", moi);
+    try { const p = JSON.parse(nho.doc("nb_phep") || "null"); if (p && gonMa(p.ma) === gonMa(ma0)) { p.ma = moi; nho.ghi("nb_phep", JSON.stringify(p)); } } catch (e) {} // trang học sinh mở bằng mã chủ trên máy này
+    nhan(r); moHop(`<h2>Đã đổi mã chủ</h2><p style="margin-top:8px">Từ bây giờ dùng mã này:</p><b class="ma-moi">${esc(moi)}</b><p class="nho" style="margin-top:12px">Quên mã chủ thì mở bảng "New Tran - Nộp bài nói" trong Google Sheet, menu Nộp bài nói, bấm Xem mã chủ.</p><div class="hang"><button class="nut chinh" type="button" data-chep="${esc(moi)}">Chép mã</button><button class="nut" type="button" data-dong>Đóng</button></div>`);
+  }
+  const gonMa = (m) => String(m || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function hoiDoiGv(g) {
+    moHop(`<h2>Đổi mã của ${esc(g.ten)}?</h2><p style="margin-top:8px">Mã cũ hết tác dụng ngay. Giáo viên này phải nhập mã mới ở mọi máy. Học sinh, bài nộp và điểm của lớp giữ nguyên.</p><p class="tin xau" id="gvLoi" role="alert"></p><div class="hang"><button class="nut chinh" type="button" id="gvDoi">Đổi mã</button><button class="nut" type="button" data-dong>Để sau</button></div>`);
+    $("gvDoi").onclick = (e) => lam(e.target, "gvLoi", async () => {
+      let r; try { r = await goi("qt_doi_gv", { maGv: g.ma }); } catch (x) { if (x.code !== "mang") throw x; nhan(await goi("qt_vao")); const s = tq.gv.find((y) => y.ma === g.ma); if (!s || s.dn === g.dn) throw new Error("Chưa đổi được vì mạng bị ngắt. Bấm Đổi mã lần nữa nhé."); r = { ...tq, maMoi: { ten: s.ten, ma: s.dn } }; }
+      nhan(r); const m = r.maMoi, tinGui = `Mã giáo viên mới của ${m.ten}: ${m.ma}\nThầy cô vào ${trangHs()}quan-tri.html rồi nhập mã này. Mã cũ không dùng được nữa.`;
+      moHop(`<h2>Mã mới của ${esc(m.ten)}</h2><b class="ma-moi">${esc(m.ma)}</b><div class="hang"><button class="nut chinh" type="button" data-chep="${esc(tinGui)}">Chép tin gửi giáo viên</button><button class="nut" type="button" data-chep="${esc(m.ma)}">Chép mã</button><button class="nut" type="button" data-dong>Đóng</button></div>`);
+    });
+  }
+
   document.addEventListener("click", async (e) => {
     const n = e.target.closest("button"); if (!n) return; const d = n.dataset;
-    if ("dong" in d) $("hopBai").close();
+    if ("dong" in d) { if (n.closest("#hopMa") && dangDoi()) return; n.closest("dialog").close(); }
+    else if (d.doigv) hoiDoiGv(tq.gv.find((g) => g.ma === d.doigv));
     else if (d.bai) moBai(d.bai);
     else if (d.chep) { n.textContent = await chep(d.chep) ? "Đã chép" : d.chep; }
     else if (d.hs) { if (d.muc === "mo" || confirm(d.muc === "khoa" ? "Khóa mã này? Học sinh sẽ không vào app được cho tới khi mở lại." : "Gỡ máy khỏi mã này để học sinh nhập lại trên máy mới?")) lam(n, "tinHs", async () => { hs = (await goi("qt_sua_ma", { maHs: d.hs, muc: d.muc })).ds; veMa(); }); }
